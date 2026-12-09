@@ -2,15 +2,15 @@
 
 Velden:
   regio   sleutel uit regios.py (kaartje + plek voor het weer)
-  live    lijst met blokjes: "regen", "wind", "heinenoord", "lokker"
+  live    lijst met blokjes: "regen", "wind", "strijen", "lokker"
   koers   voor "wind": vliegrichting in graden + naam
   titel, tekst, weetje, bron (lijst met sleutels uit bronnen.py)
   eerste  optioneel: andere titel/tekst voor de allereerste editie
 """
 
 AFRIKA = ["regen"]
-THUIS = ["heinenoord"]
-THUIS_LOKKER = ["heinenoord", "lokker"]
+THUIS = ["strijen"]
+THUIS_LOKKER = ["strijen", "lokker"]
 
 EDITIES = {
     # ---------------------------------------------------------------- winterreis
@@ -25,7 +25,7 @@ EDITIES = {
             bron=["klaassen2014"]),
     2: dict(regio="zo-afrika", live=AFRIKA,
             titel="Een camera in de kast",
-            tekst="In Malawi regent het, in Heinenoord ook, en daar houdt de vergelijking op. "
+            tekst="In Malawi regent het, in Strijen ook, en daar houdt de vergelijking op. "
                   "Jouw kasten staan leeg tot mei. Tijd genoeg voor een winterproject.",
             weetje="In Nederland wordt sinds 2003 met kleine infraroodcamera's in bezette "
                    "nestkasten vastgelegd wanneer het eerste ei valt, wanneer de jongen uit het ei "
@@ -44,7 +44,7 @@ EDITIES = {
     4: dict(regio="zo-afrika", live=AFRIKA,
             titel="De eersten keren om",
             tekst="Eind januari beginnen de eerste vogels aan de terugweg naar het Congobekken. "
-                  "Geen haast: Heinenoord is pas in mei aan de beurt.",
+                  "Geen haast: Strijen is pas in mei aan de beurt.",
             weetje="De vroegste Nederlandse loggervogel was op 25 januari terug in het "
                    "Congobekken, de laatste pas op 16 maart. Een vogel uit Noordhorn deed het op "
                    "2 februari.",
@@ -68,7 +68,7 @@ EDITIES = {
             titel="Terug naar Congo",
             tekst="Deze weken trekken ze van het zuidoosten terug naar het Congobekken, het "
                   "vertrekpunt voor de reis naar het noorden. Ze komen dus alweer dichterbij, al "
-                  "merk je daar in Heinenoord nog niks van.",
+                  "merk je daar in Strijen nog niks van.",
             weetje="Gemiddeld waren de Nederlandse loggervogels op 23 februari terug in het "
                    "Congobekken.",
             bron=["klaassen2014"]),
@@ -158,7 +158,7 @@ EDITIES = {
                     "weer geweest dat men zich zorgen maakte.",
              bron=["klaassen2014", "fitis2018"]),
     # ---------------------------------------------------------------- broedseizoen
-    19: dict(regio="heinenoord", live=THUIS,
+    19: dict(regio="strijen", live=THUIS,
              titel="Welkom thuis",
              tekst="Deze week is het zover, of het is al gebeurd: gemiddeld komen ze rond 8 mei "
                    "aan. Jij weet beter dan deze krant wanneer de eerste boven de stal gierde. "
@@ -166,13 +166,13 @@ EDITIES = {
              weetje="De terugreis van het Congobekken naar Nederland duurde gemiddeld 30 dagen en "
                     "8.852 kilometer. Daarvan waren er maar twaalf vliegdagen.",
              bron=["klaassen2014"]),
-    20: dict(regio="heinenoord", live=THUIS,
+    20: dict(regio="strijen", live=THUIS,
              titel="Eerst de kast terugveroveren",
              tekst="Wie terugkomt, wil zijn oude plek terug. Dat gaat niet altijd netjes.",
              weetje="Op camerabeelden uit een nestkast duurde een gevecht om de nestplaats ruim "
                     "twee uur. De vogels grijpen elkaar vast tot er één het opgeeft.",
              bron=["gevecht"]),
-    21: dict(regio="heinenoord", live=THUIS_LOKKER,
+    21: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Lokker aan",
              tekst="Het lokkerseizoen is begonnen. Er vliegen nu ook vogels rond die nog geen "
                    "plek hebben, en voor die vogels helpt een beetje reclame.",
@@ -180,55 +180,55 @@ EDITIES = {
                     "tot 13 uur en 's avonds van 18 uur tot zonsondergang, van eind mei tot eind "
                     "juli. Zodra een kast bezet is, stop je.",
              bron=["fiche"]),
-    22: dict(regio="heinenoord", live=THUIS_LOKKER,
+    22: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Eieren",
              tekst="In de bezette kasten vallen de eerste eieren. Twee of drie, meer niet. "
                    "Gierzwaluwen gaan voor kwaliteit.",
              weetje="Eieren worden gelegd van begin mei tot begin juli, met een piek in de tweede "
                     "helft van mei en de eerste helft van juni. Er is één legsel per jaar.",
              bron=["bergeijk"]),
-    23: dict(regio="heinenoord", live=THUIS_LOKKER,
+    23: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Drie weken broeden",
              tekst="Er wordt gebroed. Saai voor de camera, cruciaal voor de vogel.",
              weetje="De broedduur is 18 tot 22 dagen. Iemand met een camera in de kast telde bij "
                     "zijn paar precies 21 dagen.",
              bron=["fiche", "fitis2018"]),
-    24: dict(regio="heinenoord", live=THUIS_LOKKER,
+    24: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Volhouden loont",
              tekst="Hangt er een kast nog leeg terwijl de lokker al weken speelt? Dat is normaal. "
                    "Gierzwaluwen kiezen langzaam en onthouden goed.",
              weetje="In Fitis beschreef een liefhebber hoe het afspelen van gierzwaluwgeluiden na "
                     "lang proberen eindelijk een broedpaar opleverde.",
              bron=["fitis2023"]),
-    25: dict(regio="heinenoord", live=THUIS_LOKKER,
+    25: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Week één: blind en kaal",
              tekst="In de eerste kasten zijn de jongen uit het ei. De eerste week zijn ze blind en "
                    "kaal, en ze groeien hard.",
              weetje="Een nestkastdagboek telde de eerste drie dagen 15 tot 20 voerbeurten per dag. "
                     "Na vijf dagen waren de jongen al zo'n zes centimeter lang.",
              bron=["fitis2018"]),
-    26: dict(regio="heinenoord", live=THUIS_LOKKER,
+    26: dict(regio="strijen", live=THUIS_LOKKER,
              titel="De voedselbal",
              tekst="Een gierzwaluw komt niet voor één vliegje terug naar het nest. Hij komt pas "
                    "als het de moeite waard is.",
              weetje="De ouders plakken honderden insecten met speeksel aan elkaar tot een "
                     "voedselbal. Een flink jong krijgt er zo'n twintig per dag.",
              bron=["voedselbal"]),
-    27: dict(regio="heinenoord", live=THUIS_LOKKER,
+    27: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Slecht weer? Spaarstand.",
              tekst="Op koude, natte dagen vliegen er weinig insecten. De ouders blijven dan soms "
                    "dagen weg om ergens anders eten te zoeken.",
              weetje="De jongen overbruggen dat: ze laten hun lichaamstemperatuur zakken en "
                     "verbruiken zo weinig energie dat ze dagen zonder voer kunnen.",
              bron=["torpor"]),
-    28: dict(regio="heinenoord", live=THUIS_LOKKER,
+    28: dict(regio="strijen", live=THUIS_LOKKER,
              titel="112 kilometer per uur",
              tekst="Die gierende groepjes op zomeravonden rond je kasten heten in het vak "
                    "'screaming parties'. Het is ook het snelste wat ze doen.",
              weetje="Met hogesnelheidscamera's werd bij zulke groepen gemiddeld 75 km/u gemeten, "
                     "met een record van 31,1 meter per seconde: 112 km/u, op eigen kracht.",
              bron=["henningsson2010"]),
-    29: dict(regio="heinenoord", live=THUIS_LOKKER,
+    29: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Schemerklimmers",
              tekst="Let vanavond bij zonsondergang eens op: de gierzwaluwen boven je hoofd "
                    "verdwijnen recht omhoog.",
@@ -237,7 +237,7 @@ EDITIES = {
                     "Waarschijnlijk halen ze daarboven oriëntatie, en gaat het niet alleen om "
                     "slapen.",
              bron=["dokter2013"]),
-    30: dict(regio="heinenoord", live=THUIS_LOKKER,
+    30: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Opdrukken en wegwezen",
              tekst="De jongen doen aan bodybuilding: ze drukken zich op hun vleugels op om sterk "
                    "genoeg te worden voor de eerste vlucht. Dan zijn ze weg, en ze komen niet "
@@ -277,7 +277,7 @@ EDITIES = {
              bron=["klaassen2014"]),
     35: dict(regio="sahel", live=AFRIKA,
              titel="Vijfenveertig dagen",
-             tekst="Van Heinenoord naar Congo is geen weekje vliegen, maar ruim zes weken reizen.",
+             tekst="Van Strijen naar Congo is geen weekje vliegen, maar ruim zes weken reizen.",
              weetje="De herfsttrek duurde gemiddeld 45 dagen en 8.914 kilometer: 22 vliegdagen en "
                     "23 pauzedagen. Op vliegdagen legden ze 420 kilometer per dag af.",
              bron=["klaassen2014"]),
@@ -404,13 +404,13 @@ EDITIES = {
              tekst="Ze zitten weer waar ze vorig jaar met kerst ook zaten: in het zuidoosten van "
                    "Afrika, rond Malawi en Mozambique. Zo ver weg komen ze het hele jaar niet "
                    "meer.",
-             weetje="Hemelsbreed is het van Heinenoord naar Malawi bijna 8.000 kilometer. Via "
+             weetje="Hemelsbreed is het van Strijen naar Malawi bijna 8.000 kilometer. Via "
                     "Spanje, Niger en Congo is de route flink langer.",
              bron=[],
              eerste=dict(
                  titel="Welkom bij Pete's Gierpost",
                  tekst="Vanaf vandaag krijg je elke zondagochtend bericht over waar je "
-                       "gierzwaluwen nu ongeveer zitten. Met kerst zijn ze zo ver van Heinenoord "
+                       "gierzwaluwen nu ongeveer zitten. Met kerst zijn ze zo ver van Strijen "
                        "als ze het hele jaar komen: rond Malawi en Mozambique. Elke week schuift "
                        "de stip op het kaartje mee, met het weer van die plek erbij. In mei is "
                        "het rondje boven jouw stal weer rond, en dan gaat de krant gewoon door.")),
@@ -419,7 +419,7 @@ EDITIES = {
              tekst="Het vuurwerk van oud en nieuw hebben ze gemist, bijna 8.000 kilometer "
                    "verderop. Voor in de agenda, de gemiddelden van de Nederlandse loggervogels: "
                    "rond 23 februari terug in Congo, rond 8 april vertrek naar het noorden, rond "
-                   "8 mei boven Heinenoord en rond 23 juli weer weg.",
+                   "8 mei boven Strijen en rond 23 juli weer weg.",
              weetje="Het zijn gemiddelden van een handvol vogels. Jouw eerste kan er zomaar een "
                     "week naast zitten. Dat is geen fout, dat is biologie.",
              bron=["klaassen2014"]),

@@ -93,14 +93,14 @@ def blok_wind(w, regio_naam, koers: float, koers_naam: str):
             f"is dat {soort}.")
 
 
-def blok_heinenoord(w):
+def blok_strijen(w):
     if not w or not w["tmax"]:
         return None
     t, r = w["tmax"], w["regen_komend"]
     koudnat = sum(1 for tm, rr in zip(t, w["regen_dagen"]) if tm < 15 and rr >= 2)
     bereik = (f"rond de {min(t):.0f}" if round(min(t)) == round(max(t))
               else f"{min(t):.0f} tot {max(t):.0f}")
-    zin = f"Komende week in Heinenoord: overdag {bereik} °C en in totaal {r:.0f} mm regen."
+    zin = f"Komende week in Strijen: overdag {bereik} °C en in totaal {r:.0f} mm regen."
     if koudnat >= 2:
         zin += (" Dat wordt sappelen: bij koud en nat weer vliegen er weinig insecten, en "
                 "dan halen de ouders hun eten soms van heel ver.")

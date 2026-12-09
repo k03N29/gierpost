@@ -52,8 +52,8 @@ def live_voor(e: dict) -> list:
         elif soort == "wind":
             koers, naam = e["koers"]
             regels.append(weer.blok_wind(w, r["naam"], koers, naam))
-        elif soort == "heinenoord":
-            regels.append(weer.blok_heinenoord(w))
+        elif soort == "strijen":
+            regels.append(weer.blok_strijen(w))
         elif soort == "lokker":
             regels.append(weer.blok_lokker(w))
     return [x for x in regels if x]
@@ -125,7 +125,7 @@ def bouw_site(vandaag: date, live_cache=None):
                  tekst=("De eerste editie komt op zondag 27 december om negen uur in je mail. "
                         "Daarna elke zondag: waar je gierzwaluwen nu ongeveer zitten, wat ze "
                         "daar doen en welk weer ze er hebben. Nu, met kerst, zitten ze zo ver "
-                        "van Heinenoord als ze het hele jaar komen: rond Malawi en Mozambique."))
+                        "van Strijen als ze het hele jaar komen: rond Malawi en Mozambique."))
         live = live_cache if live_cache is not None else live_voor(e)
         welkom = (e, live, aftellen(vandaag), "Pete's Gierpost · vanaf 27 december")
         html = site_html(None, [], welkom=welkom)

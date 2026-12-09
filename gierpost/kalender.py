@@ -52,4 +52,4 @@ def aftellen(zondag: date) -> str:
     dagen = (doel - zondag).days
     if dagen <= 7:
         return "Gemiddeld komen ze deze week aan (8 mei). Ogen open boven de stal."
-    return f"Nog {dagen} dagen tot ze gemiddeld boven Heinenoord gieren (8 mei)."
+    return f"Nog {dagen} dagen tot ze gemiddeld boven Strijen gieren (8 mei)."

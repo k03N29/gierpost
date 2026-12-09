@@ -64,17 +64,17 @@ def kaart(geojson, regio_sleutel, uit):
     lijn(ax, ROUTE_WINTER, WINTER, (0, (1, 2.5)), breedte=1.8)
     lijn(ax, ROUTE_VOORJAAR, VOORJAAR, "-")
 
-    # Heinenoord altijd als vast punt
-    hlat, hlon = REGIOS["heinenoord"]["lat"], REGIOS["heinenoord"]["lon"]
+    # Strijen altijd als vast punt
+    hlat, hlon = REGIOS["strijen"]["lat"], REGIOS["strijen"]["lon"]
     ax.plot([hlon], [hlat], marker="s", markersize=5, color=INKT, zorder=5)
-    ax.text(hlon + 1.2, hlat + 0.6, "Heinenoord", fontsize=8, color=INKT, zorder=6,
+    ax.text(hlon + 1.2, hlat + 0.6, "Strijen", fontsize=8, color=INKT, zorder=6,
             fontfamily="DejaVu Sans")
 
     r = REGIOS[regio_sleutel]
     ax.plot([r["lon"]], [r["lat"]], marker="o", markersize=17, color=STIP, alpha=0.18, zorder=6)
     ax.plot([r["lon"]], [r["lat"]], marker="o", markersize=8.5, color=STIP,
             markeredgecolor="white", markeredgewidth=1.6, zorder=7)
-    if regio_sleutel != "heinenoord":
+    if regio_sleutel != "strijen":
         dx, dy = r.get("label_dx", 1.6), r.get("label_dy", -0.4)
         ax.text(r["lon"] + dx, r["lat"] + dy, r["naam"], fontsize=10, fontweight="bold",
                 color=STIP, zorder=8, ha=r.get("label_ha", "left"), va="center",
