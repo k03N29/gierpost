@@ -15,6 +15,7 @@ import shutil
 import smtplib
 import sys
 import time
+import urllib.request
 from datetime import date
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -25,12 +26,16 @@ from .edities import EDITIES
 from .kalender import (START, VERZENDUUR, aftellen, iso_week, laatste_zondag,
                        mooie_datum, nu, nummer)
 from .opmaak import mail_html, mail_tekst, site_html
+from .plekken import PLEKKEN
 from .regios import REGIOS
 from .route import kaart_naam
+from .tips import TIPS
 
 HIER = Path(__file__).resolve().parent.parent
 STAAT = HIER / "staat" / "verzonden.json"
 KAARTEN = HIER / "kaarten"
+# Wikimedia wil een eigen User-Agent; bewust zonder namen of adressen.
+FOTO_UA = {"User-Agent": "weekly-newsletter-bot/1.0 (+https://www.mediawiki.org/wiki/API:Etiquette)"}
 
 
 def editie_voor(zondag: date) -> dict:
@@ -39,6 +44,8 @@ def editie_voor(zondag: date) -> dict:
         e.update(e["eerste"])
     e["regio_naam"] = REGIOS[e["regio"]]["naam"]
     e["kaart"] = kaart_naam(iso_week(zondag))
+    e["plek"] = PLEKKEN[iso_week(zondag)]
+    e["tip"] = TIPS[iso_week(zondag)]
     return e
 
 
@@ -80,6 +87,21 @@ def site_url() -> str:
     return os.environ.get("SITE_URL", "").strip().lower()
 
 
+def haal_foto(url):
+    """Foto van Wikimedia ophalen om in de mail te zetten. None als het niet lukt;
+    dan linkt de mail gewoon naar de foto op Wikimedia."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=FOTO_UA), timeout=30) as r:
+            data = r.read()
+            soort = r.headers.get_content_type()
+        if soort.startswith("image/") and len(data) > 1000:
+            return data, soort.split("/", 1)[1]
+        print(f"Foto ophalen gaf {soort}; de mail linkt naar Wikimedia.")
+    except Exception as fout:
+        print(f"Foto ophalen lukte niet ({fout}); de mail linkt naar Wikimedia.")
+    return None
+
+
 def verstuur(e, live, zondag, ontvangers, proef):
     adres = os.environ["GMAIL_ADDRESS"].strip()
     wachtwoord = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
@@ -90,9 +112,15 @@ def verstuur(e, live, zondag, ontvangers, proef):
     msg["From"] = formataddr(("Pete's Gierpost", adres))
     msg["To"] = ", ".join(ontvangers)
     msg.set_content(mail_tekst(e, live, aftel, site_url(), kop))
-    msg.add_alternative(mail_html(e, live, aftel, site_url(), "cid:kaart", kop), subtype="html")
+    foto = haal_foto(e["plek"]["foto"])
+    msg.add_alternative(mail_html(e, live, aftel, site_url(), "cid:kaart", kop,
+                                  "cid:foto" if foto else None), subtype="html")
     png = (KAARTEN / e["kaart"]).read_bytes()
     msg.get_payload()[1].add_related(png, "image", "png", cid="<kaart>", filename="kaart.png")
+    if foto:
+        data, sub = foto
+        msg.get_payload()[1].add_related(data, "image", sub, cid="<foto>",
+                                         filename="foto." + ("jpg" if sub == "jpeg" else sub))
 
     laatste_fout = None
     for poging in range(3):

@@ -17,6 +17,8 @@ from gierpost.edities import EDITIES  # noqa: E402
 from gierpost.bronnen import BRONNEN  # noqa: E402
 from gierpost.regios import REGIOS  # noqa: E402
 from gierpost.route import WEKEN, kaart_naam, positie  # noqa: E402
+from gierpost.plekken import PLEKKEN  # noqa: E402
+from gierpost.tips import TIPS  # noqa: E402
 
 NEPWEER = {
     "regen_vorige": 31.2, "regen_komend": 12.0,
@@ -46,6 +48,21 @@ for wk, e in EDITIES.items():
         check("koers" in e, f"week {wk}: wind zonder koers")
     check(len(e["tekst"]) < 600 and len(e["weetje"]) < 400, f"week {wk}: te lang")
 
+# 1b. Foto, plekweetje en tip voor elke week; alleen vrije licenties
+check(sorted(PLEKKEN) == sorted(EDITIES), "plekken.py en edities.py hebben niet dezelfde weken")
+check(sorted(TIPS) == sorted(EDITIES), "tips.py en edities.py hebben niet dezelfde weken")
+for wk, p in PLEKKEN.items():
+    lic = p["licentie"]
+    check(lic in ("CC0", "Public domain") or lic.startswith(("CC BY ", "CC BY-SA ")),
+          f"week {wk}: licentie {lic}")
+    check(p["foto"].startswith("https://") and "wikimedia.org/" in p["foto"], f"week {wk}: foto-url")
+    check(p["pagina"].startswith("https://commons.wikimedia.org/wiki/File:"), f"week {wk}: pagina")
+    check(p["link"].startswith("https://"), f"week {wk}: link")
+    check(0 < len(p["maker"]) < 40, f"week {wk}: maker")
+    check(len(p["onderschrift"]) < 160 and len(p["weetje"]) < 360, f"week {wk}: plektekst te lang")
+for wk, (tekst, link) in TIPS.items():
+    check(len(tekst) < 300 and link.startswith("https://"), f"week {wk}: tip")
+
 # 2. Alle weken renderen met én zonder weer
 with mock.patch.object(weer, "haal", return_value=None):
     for wk in EDITIES:
@@ -70,6 +87,8 @@ check(gp.editie_voor(date(2028, 1, 2))["titel"] == "Een jaar rond", "jaar later"
 
 # 4. Verzendlogica met nep-SMTP en nepklok
 verstuurd = []
+berichten = []
+NEPFOTO = (b"\xff\xd8\xff" + b"0" * 2000, "jpeg")
 
 
 class NepSMTP:
@@ -77,13 +96,17 @@ class NepSMTP:
     def __enter__(self): return self
     def __exit__(self, *a): return False
     def login(self, a, w): pass
-    def send_message(self, m): verstuurd.append((m["To"], m["Subject"]))
+
+    def send_message(self, m):
+        verstuurd.append((m["To"], m["Subject"]))
+        berichten.append(m)
 
 
-def draai(modus, wanneer: datetime, env):
+def draai(modus, wanneer: datetime, env, foto=NEPFOTO):
     with mock.patch.object(gp, "nu", return_value=wanneer.replace(tzinfo=kalender.TZ)), \
          mock.patch.object(gp.smtplib, "SMTP_SSL", NepSMTP), \
          mock.patch.object(weer, "haal", return_value=NEPWEER), \
+         mock.patch.object(gp, "haal_foto", return_value=foto), \
          mock.patch.dict(os.environ, env, clear=False), \
          mock.patch.object(sys, "argv", ["gierpost", "--modus", modus]):
         gp.main()
@@ -119,9 +142,20 @@ with tempfile.TemporaryDirectory() as tmp:
     # proef mag altijd
     draai("proef", datetime(2027, 1, 6, 20, 0), env)
     check(verstuurd[-1][0] == "koen@example.com", "proef-ontvanger")
+    # foto zit in de mail (cid:foto), en tip en naamsvermelding staan erin
+    html = berichten[-1].get_body(("html",)).get_content()
+    cids = [d.get("Content-ID") for d in berichten[-1].walk()]
+    check("cid:foto" in html and "<foto>" in cids and "<kaart>" in cids, "foto niet ingesloten")
+    check("Tip van de week" in html and "Wikimedia Commons" in html, "tip of fotocredit ontbreekt")
+    tekst = berichten[-1].get_body(("plain",)).get_content()
+    check("TIP VAN DE WEEK" in tekst and "ZO ZIET HET ERUIT" in tekst, "tekstversie mist blokken")
+    # foto ophalen mislukt: de mail linkt dan naar Wikimedia en gaat gewoon de deur uit
+    draai("proef", datetime(2027, 1, 6, 20, 0), env, foto=None)
+    html = berichten[-1].get_body(("html",)).get_content()
+    check("cid:foto" not in html and "wikimedia.org/" in html, "foto-terugval werkt niet")
     # zomertijd: 7:00 UTC = 9:00 lokaal
     draai("gepland", datetime(2027, 6, 6, 9, 0), env)
-    check("Week één" in verstuurd[-1][1] or "Volhouden" in verstuurd[-1][1] or len(verstuurd) == 5,
+    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Pete's Gierpost: Eieren"),
           f"zomer: {verstuurd[-1]}")
 
 if fouten:

@@ -9,6 +9,12 @@ en welk weer hebben ze er. Plus een site met alle edities. Kost €0 en draait z
 - `kaarten/week-01.png` t/m `week-53.png`: per week een kaartje. De stip schuift mee over de
   route en tijdens de trek is het afgelegde stuk dik getekend. Waar de stip per week staat:
   `gierpost/route.py`.
+- `gierpost/plekken.py`: per week een foto van ongeveer waar de vogels zitten (Wikimedia
+  Commons, vrije licenties, maker en licentie staan eronder), met een weetje over die plek.
+  Bij het versturen wordt de foto opgehaald en in de mail gezet; lukt dat niet, dan linkt de
+  mail naar de foto.
+- `gierpost/tips.py`: per week een tip voor thuis in Strijen (kasten, lokken, hitte, live
+  meekijken), gebaseerd op het advies van de KNNV Werkgroep Gierzwaluw.
 - Elke zondag draait GitHub Actions `python3 -m gierpost --modus gepland`. Dat script pakt de
   editie van die week, haalt het weer op de plek van de vogels op (Open-Meteo, gratis), en
   mailt via Gmail. Valt het weer uit, dan gaat de mail zonder weerblokje.

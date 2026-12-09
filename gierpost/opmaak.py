@@ -27,7 +27,42 @@ def _bronregel(sleutels, link_stijl):
     return "Bron: " + "; ".join(delen)
 
 
-def mail_html(e, live_regels, aftel, site_url, kaart_src, kop):
+def _licentie(p):
+    return "publiek domein" if p["licentie"].lower() == "public domain" else p["licentie"]
+
+
+def _fotocredit(p, link_stijl):
+    return (f'Foto: <a href="{escape(p["pagina"])}" style="{link_stijl}">{escape(p["maker"])}</a>, '
+            f'{escape(_licentie(p))}, via Wikimedia Commons')
+
+
+def _plek_mail(e, foto_src):
+    p = e.get("plek")
+    if not p:
+        return ""
+    src = foto_src or p["foto"]
+    return (f'<div style="padding:18px 26px 8px;font:600 11px/1 {SANS};letter-spacing:.1em;'
+            f'text-transform:uppercase;color:{ROOD}">Zo ziet het eruit</div>'
+            f'<img src="{escape(src)}" alt="{escape(p["onderschrift"])}" width="560" '
+            f'style="display:block;width:100%;max-width:560px;height:auto;border:0">'
+            f'<div style="padding:5px 26px 0;font:11px/1.4 {SANS};color:#999">'
+            f'{_fotocredit(p, "color:#999")}</div>'
+            f'<div style="padding:8px 26px 6px;font:16px/1.55 {SERIF}"><i>{escape(p["onderschrift"])}</i> '
+            f'{escape(p["weetje"])} <a href="{escape(p["link"])}" style="color:{ROOD}">Lees meer</a></div>')
+
+
+def _tip_mail(e):
+    if not e.get("tip"):
+        return ""
+    tekst, link = e["tip"]
+    return (f'<div style="margin:12px 26px 8px;padding:12px 16px;background:{ZAND};'
+            f'border-left:3px solid {ROOD};border-radius:4px;font:15px/1.5 {SANS};color:{INKT}">'
+            f'<div style="font:600 11px/1 {SANS};letter-spacing:.1em;text-transform:uppercase;'
+            f'color:{ROOD};margin-bottom:7px">Tip van de week</div>{escape(tekst)} '
+            f'<a href="{escape(link)}" style="color:{ROOD}">Meer info</a></div>')
+
+
+def mail_html(e, live_regels, aftel, site_url, kaart_src, kop, foto_src=None):
     link = f"color:{ROOD};text-decoration:underline"
     live = ""
     if live_regels:
@@ -38,7 +73,7 @@ def mail_html(e, live_regels, aftel, site_url, kaart_src, kop):
                 f'color:#4f7f9e;margin-bottom:8px">Deze week, live</div>{regels}</div>')
     archief = (f' Alle edities: <a href="{escape(site_url)}" style="{link}">{escape(site_url)}</a>'
                if site_url else "")
-    return f"""<!doctype html><html><body style="margin:0;padding:0;background:{ZAND}">
+    return f"""<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:{ZAND}">
 <div style="background:{ZAND};padding:24px 10px">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;color:{INKT}">
   <div style="padding:22px 26px 10px">
@@ -50,11 +85,13 @@ def mail_html(e, live_regels, aftel, site_url, kaart_src, kop):
   <div style="padding:18px 26px 8px;font:17px/1.6 {SERIF}">{escape(e['tekst'])}</div>
   {live}
   <div style="padding:14px 26px 4px;font:16px/1.55 {SERIF}"><b>Weetje.</b> {escape(e['weetje'])}</div>
-  <div style="padding:2px 26px 12px;font:12px/1.5 {SANS};color:#888">{_bronregel(e['bron'], 'color:#888')}</div>
-  <div style="padding:4px 26px 20px;font:14px/1.5 {SANS};color:#555">{escape(aftel)}</div>
+  <div style="padding:2px 26px 4px;font:12px/1.5 {SANS};color:#888">{_bronregel(e['bron'], 'color:#888')}</div>
+  {_plek_mail(e, foto_src)}
+  {_tip_mail(e)}
+  <div style="padding:10px 26px 20px;font:14px/1.5 {SANS};color:#555">{escape(aftel)}</div>
   <div style="padding:14px 26px 18px;border-top:1px solid #eee;font:12px/1.5 {SANS};color:#999">
     Deze mail is automatisch geschreven en verstuurd door Pete's Gierpost, gemaakt door Koen met Claude.
-    De route is een gemiddelde uit onderzoek met loggers, het weer is echt.{archief}
+    De route is een gemiddelde uit onderzoek met loggers, het weer is echt. Foto's: Wikimedia Commons.{archief}
   </div>
 </div></div></body></html>"""
 
@@ -68,6 +105,13 @@ def mail_tekst(e, live_regels, aftel, site_url, kop):
     for s in e["bron"]:
         naam, url = BRONNEN[s]
         delen.append(f"Bron: {naam} ({url})")
+    p = e.get("plek")
+    if p:
+        delen += ["", "ZO ZIET HET ERUIT", f"{p['onderschrift']} {p['weetje']}", f"Lees meer: {p['link']}",
+                  f"Foto: {p['maker']}, {_licentie(p)}, via Wikimedia Commons ({p['pagina']})"]
+    if e.get("tip"):
+        tekst, link = e["tip"]
+        delen += ["", "TIP VAN DE WEEK", tekst, f"Meer info: {link}"]
     delen += ["", aftel, "", "Automatisch geschreven en verstuurd door Pete's Gierpost, "
               "gemaakt door Koen met Claude."]
     if site_url:
@@ -95,6 +139,14 @@ main{{max-width:720px;margin:0 auto;padding:10px 22px 60px}}
 .bron{{font:12px/1.5 {SANS};color:#888}}
 .bron a{{color:#888}}
 .aftel{{font:14px/1.5 {SANS};color:#555;margin-top:12px}}
+.in.plekkop{{padding-bottom:8px;padding-top:6px}}
+.credit{{font:11px/1.4 {SANS};color:#999;margin-bottom:8px}}
+.credit a{{color:#999}}
+.in.na{{padding-top:4px}}
+.in.na p:first-of-type{{margin-top:6px}}
+.tip{{background:{ZAND};border-left:3px solid {ROOD};border-radius:4px;padding:12px 16px;font:15px/1.5 {SANS}}}
+.tip .label{{font-size:11px;margin-bottom:6px}}
+a{{color:{ROOD}}}
 h3{{font:600 13px/1.3 {SANS};letter-spacing:.12em;text-transform:uppercase;color:#888;margin:44px 0 10px}}
 details{{background:#fff;border-radius:10px;margin:0 0 8px;padding:12px 18px}}
 summary{{cursor:pointer;font:600 15px/1.4 {SANS}}}
@@ -121,9 +173,32 @@ def _editie_blok(e, live_regels, aftel, kop, kaart_pad):
     {live}
     <p><b>Weetje.</b> {escape(e['weetje'])}</p>
     <div class="bron">{_bronregel(e['bron'], '')}</div>
+  </div>
+  {_plek_site(e)}
+  <div class="in na">
+    {_tip_site(e)}
     <div class="aftel">{escape(aftel or '')}</div>
   </div>
 </article>"""
+
+
+def _plek_site(e):
+    p = e.get("plek")
+    if not p:
+        return ""
+    return (f'<div class="in plekkop"><div class="label">Zo ziet het eruit</div></div>'
+            f'<img src="{escape(p["foto"])}" alt="{escape(p["onderschrift"])}" loading="lazy">'
+            f'<div class="in na"><div class="credit">{_fotocredit(p, "")}</div>'
+            f'<p><i>{escape(p["onderschrift"])}</i> {escape(p["weetje"])} '
+            f'<a href="{escape(p["link"])}">Lees meer</a></p></div>')
+
+
+def _tip_site(e):
+    if not e.get("tip"):
+        return ""
+    tekst, link = e["tip"]
+    return (f'<div class="tip"><div class="label">Tip van de week</div>{escape(tekst)} '
+            f'<a href="{escape(link)}">Meer info</a></div>')
 
 
 def site_html(huidig, archief, welkom=None):
@@ -142,6 +217,8 @@ def site_html(huidig, archief, welkom=None):
                 f"<details><summary>#{nr} · {escape(e2['titel'])} "
                 f"<span>· {mooie_datum(zondag)} {zondag.year} · {escape(e2['regio_naam'])}</span></summary>"
                 f"<p>{escape(e2['tekst'])}</p><p><b>Weetje.</b> {escape(e2['weetje'])}</p>"
+                f"<p><b>De plek.</b> {escape(e2['plek']['onderschrift'])} {escape(e2['plek']['weetje'])}</p>"
+                f"<p><b>Tip.</b> {escape(e2['tip'][0])}</p>"
                 f"<div class='bron'>{_bronregel(e2['bron'], '')}</div></details>")
         oud = "<h3>Eerdere edities</h3>" + "".join(items)
     return f"""<!doctype html>
@@ -157,5 +234,5 @@ def site_html(huidig, archief, welkom=None):
 <main>{hoofd}{oud}</main>
 <footer>Gemaakt door Koen, met Claude. Routes en datums zijn gemiddelden uit onderzoek met
 lichtloggers (vooral Klaassen e.a. 2014); de echte vogels houden zich daar niet altijd aan.
-Weer: Open-Meteo. Kaart: Natural Earth.</footer>
+Weer: Open-Meteo. Kaart: Natural Earth. Foto's: Wikimedia Commons, makers staan bij elke foto.</footer>
 </body></html>"""
