@@ -13,6 +13,7 @@ en welk weer hebben ze er. Plus een site met alle edities. Kost €0 en draait z
   Commons, vrije licenties, maker en licentie staan eronder), met een weetje over die plek.
   Bij het versturen wordt de foto opgehaald en in de mail gezet; lukt dat niet, dan linkt de
   mail naar de foto.
+- `beeld/`: het logo (kop van mail en site, tabblad-icoon) en de gierzwaluw met kerstmuts.
 - `gierpost/tips.py`: per week een tip voor thuis in Strijen (kasten, lokken, hitte, live
   meekijken), gebaseerd op het advies van de KNNV Werkgroep Gierzwaluw.
 - Elke zondag draait GitHub Actions `python3 -m gierpost --modus gepland`. Dat script pakt de
@@ -37,6 +38,9 @@ Actions → Pete's Gierpost → Run workflow, en kies:
 - **proef**: stuurt nu een proefmail naar `GMAIL_ADDRESS`.
 - **nu**: stuurt de editie van afgelopen zondag alsnog naar `RECIPIENTS` (als die nog niet ging).
 - **site**: werkt alleen de site bij.
+- **kerst-proef**: stuurt de kerstmail naar `GMAIL_ADDRESS`, om hem zelf te bekijken.
+- **kerst**: stuurt de kerstmail naar `RECIPIENTS`. Kan maar één keer; daarna doet hij niks meer.
+  De tekst staat in `gierpost/kerst.py`.
 
 ## Als GitHub je mailt dat een run mislukt is
 

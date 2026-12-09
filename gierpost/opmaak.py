@@ -11,12 +11,6 @@ INKT = "#2b2b2b"
 SANS = "-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
 SERIF = "Georgia,'Times New Roman',serif"
 
-GIERZWALUW_SVG = (
-    '<svg viewBox="0 0 100 40" width="54" height="22" aria-hidden="true">'
-    '<path fill="currentColor" d="M50 21 C42 14 24 7 2 9 C22 11 37 17 45 24 L42 32 L50 27 '
-    'L58 32 L55 24 C63 17 78 11 98 9 C76 7 58 14 50 21 Z"/></svg>')
-
-
 def _bronregel(sleutels, link_stijl):
     if not sleutels:
         return ""
@@ -62,7 +56,19 @@ def _tip_mail(e):
             f'<a href="{escape(link)}" style="color:{ROOD}">Meer info</a></div>')
 
 
-def mail_html(e, live_regels, aftel, site_url, kaart_src, kop, foto_src=None):
+def _kopregel_mail(kop, logo_src):
+    regel = (f'<div style="font:600 12px/1.3 {SANS};letter-spacing:.12em;text-transform:uppercase;'
+             f'color:{ROOD}">{escape(kop)}</div>')
+    if not logo_src:
+        return regel
+    return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>'
+            f'<td style="padding:0 12px 0 0;vertical-align:middle"><img src="{escape(logo_src)}" '
+            f'width="48" height="48" alt="" style="display:block;width:48px;height:48px;'
+            f'border:0;border-radius:50%"></td>'
+            f'<td style="vertical-align:middle">{regel}</td></tr></table>')
+
+
+def mail_html(e, live_regels, aftel, site_url, kaart_src, kop, foto_src=None, logo_src=None):
     link = f"color:{ROOD};text-decoration:underline"
     live = ""
     if live_regels:
@@ -77,7 +83,7 @@ def mail_html(e, live_regels, aftel, site_url, kaart_src, kop, foto_src=None):
 <div style="background:{ZAND};padding:24px 10px">
 <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;color:{INKT}">
   <div style="padding:22px 26px 10px">
-    <div style="font:600 12px/1.3 {SANS};letter-spacing:.12em;text-transform:uppercase;color:{ROOD}">{escape(kop)}</div>
+    {_kopregel_mail(kop, logo_src)}
     <h1 style="font:700 26px/1.2 {SERIF};margin:8px 0 6px">{escape(e['titel'])}</h1>
     <div style="font:14px/1.4 {SANS};color:#666">Waar ze nu ongeveer zitten: <b style="color:{INKT}">{escape(e['regio_naam'])}</b></div>
   </div>
@@ -91,7 +97,7 @@ def mail_html(e, live_regels, aftel, site_url, kaart_src, kop, foto_src=None):
   <div style="padding:10px 26px 20px;font:14px/1.5 {SANS};color:#555">{escape(aftel)}</div>
   <div style="padding:14px 26px 18px;border-top:1px solid #eee;font:12px/1.5 {SANS};color:#999">
     Deze mail is automatisch geschreven en verstuurd door Pete's Gierpost, gemaakt door Koen met Claude.
-    De route is een gemiddelde uit onderzoek met loggers, het weer is echt. Foto's: Wikimedia Commons.{archief}
+    De route is een gemiddelde uit onderzoek met loggers, het weer is echt. Logo: foto van Pete zelf. Overige foto's: Wikimedia Commons.{archief}
   </div>
 </div></div></body></html>"""
 
@@ -123,7 +129,7 @@ SITE_CSS = f"""
 *{{box-sizing:border-box}}
 body{{margin:0;background:{ZAND};color:{INKT};font:17px/1.6 {SERIF}}}
 .kop{{max-width:720px;margin:0 auto;padding:40px 22px 10px;display:flex;align-items:center;gap:14px}}
-.kop svg{{color:{ROOD};flex:none}}
+.kop .logo{{width:68px;height:68px;border-radius:50%;flex:none;display:block}}
 .kop h1{{font:700 34px/1.1 {SERIF};margin:0}}
 .kop p{{margin:4px 0 0;font:15px/1.4 {SANS};color:#6b6b6b}}
 main{{max-width:720px;margin:0 auto;padding:10px 22px 60px}}
@@ -226,13 +232,15 @@ def site_html(huidig, archief, welkom=None):
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pete's Gierpost</title>
 <meta name="description" content="Elke zondag: waar zitten de gierzwaluwen nu?">
-<link rel="icon" href="data:image/svg+xml,{GIERZWALUW_SVG.replace('currentColor', '%23c0392b').replace('#', '%23').replace('"', "'")}">
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <style>{SITE_CSS}</style></head>
 <body>
-<header class="kop">{GIERZWALUW_SVG}<div><h1>Pete's Gierpost</h1>
+<header class="kop"><img class="logo" src="logo.png" alt="" width="68" height="68"><div><h1>Pete's Gierpost</h1>
 <p>Elke zondag om negen uur: waar zitten de gierzwaluwen nu?</p></div></header>
 <main>{hoofd}{oud}</main>
 <footer>Gemaakt door Koen, met Claude. Routes en datums zijn gemiddelden uit onderzoek met
 lichtloggers (vooral Klaassen e.a. 2014); de echte vogels houden zich daar niet altijd aan.
-Weer: Open-Meteo. Kaart: Natural Earth. Foto's: Wikimedia Commons, makers staan bij elke foto.</footer>
+Weer: Open-Meteo. Kaart: Natural Earth. Logo: foto van Pete zelf. Overige foto's: Wikimedia
+Commons, makers staan bij elke foto.</footer>
 </body></html>"""

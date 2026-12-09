@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import weer
 from .edities import EDITIES
+from .kerst import ONDERWERP as KERST_ONDERWERP, KOP as KERST_KOP, kerst_html, kerst_tekst
 from .kalender import (START, VERZENDUUR, aftellen, iso_week, laatste_zondag,
                        mooie_datum, nu, nummer)
 from .opmaak import mail_html, mail_tekst, site_html
@@ -34,6 +35,9 @@ from .tips import TIPS
 HIER = Path(__file__).resolve().parent.parent
 STAAT = HIER / "staat" / "verzonden.json"
 KAARTEN = HIER / "kaarten"
+LOGO = HIER / "beeld" / "logo.png"
+KERST_FOTO = HIER / "beeld" / "kerst.jpg"
+KERST_LOGO = HIER / "beeld" / "kerst_logo.png"
 # Wikimedia wil een eigen User-Agent; bewust zonder namen of adressen.
 FOTO_UA = {"User-Agent": "weekly-newsletter-bot/1.0 (+https://www.mediawiki.org/wiki/API:Etiquette)"}
 
@@ -102,33 +106,59 @@ def haal_foto(url):
     return None
 
 
+def nieuw_bericht(onderwerp, ontvangers):
+    msg = EmailMessage()
+    msg["Subject"] = onderwerp
+    msg["From"] = formataddr(("Pete's Gierpost", os.environ["GMAIL_ADDRESS"].strip()))
+    msg["To"] = ", ".join(ontvangers)
+    return msg
+
+
+def verstuur_kerst(vandaag, ontvangers, proef):
+    e = editie_voor(laatste_zondag(vandaag))
+    aftel = aftellen(vandaag)
+    kop = f"{'[PROEF] ' if proef else ''}{KERST_KOP}"
+    msg = nieuw_bericht(f"{'[PROEF] ' if proef else ''}{KERST_ONDERWERP}", ontvangers)
+    msg.set_content(kerst_tekst(aftel, site_url(), kop))
+    msg.add_alternative(kerst_html("cid:kaart", "cid:kerstfoto", "cid:logo", e["regio_naam"], aftel,
+                                   site_url(), kop), subtype="html")
+    html = msg.get_payload()[1]
+    html.add_related(KERST_LOGO.read_bytes(), "image", "png", cid="<logo>", filename="logo.png")
+    html.add_related(KERST_FOTO.read_bytes(), "image", "jpeg", cid="<kerstfoto>", filename="kerst.jpg")
+    html.add_related((KAARTEN / e["kaart"]).read_bytes(), "image", "png", cid="<kaart>",
+                     filename="kaart.png")
+    verzend(msg, len(ontvangers))
+
+
 def verstuur(e, live, zondag, ontvangers, proef):
-    adres = os.environ["GMAIL_ADDRESS"].strip()
-    wachtwoord = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
     kop = kop_voor(zondag, proef)
     aftel = aftellen(zondag)
-    msg = EmailMessage()
-    msg["Subject"] = f"{'[PROEF] ' if proef else ''}Pete's Gierpost: {e['titel']}"
-    msg["From"] = formataddr(("Pete's Gierpost", adres))
-    msg["To"] = ", ".join(ontvangers)
+    msg = nieuw_bericht(f"{'[PROEF] ' if proef else ''}Pete's Gierpost: {e['titel']}", ontvangers)
     msg.set_content(mail_tekst(e, live, aftel, site_url(), kop))
     foto = haal_foto(e["plek"]["foto"])
     msg.add_alternative(mail_html(e, live, aftel, site_url(), "cid:kaart", kop,
-                                  "cid:foto" if foto else None), subtype="html")
+                                  "cid:foto" if foto else None, "cid:logo"), subtype="html")
     png = (KAARTEN / e["kaart"]).read_bytes()
     msg.get_payload()[1].add_related(png, "image", "png", cid="<kaart>", filename="kaart.png")
+    msg.get_payload()[1].add_related(LOGO.read_bytes(), "image", "png", cid="<logo>",
+                                     filename="logo.png")
     if foto:
         data, sub = foto
         msg.get_payload()[1].add_related(data, "image", sub, cid="<foto>",
                                          filename="foto." + ("jpg" if sub == "jpeg" else sub))
+    verzend(msg, len(ontvangers))
 
+
+def verzend(msg, aantal):
+    adres = os.environ["GMAIL_ADDRESS"].strip()
+    wachtwoord = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
     laatste_fout = None
     for poging in range(3):
         try:
             with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
                 s.login(adres, wachtwoord)
                 s.send_message(msg)
-            print(f"Verstuurd naar {len(ontvangers)} adres(sen): {msg['Subject']}")
+            print(f"Verstuurd naar {aantal} adres(sen): {msg['Subject']}")
             return
         except smtplib.SMTPAuthenticationError:
             raise SystemExit(
@@ -148,6 +178,7 @@ def bouw_site(vandaag: date, live_cache=None):
     (uit / "kaarten").mkdir(parents=True)
     for png in KAARTEN.glob("*.png"):
         shutil.copy(png, uit / "kaarten" / png.name)
+    shutil.copy(LOGO, uit / "logo.png")
     zondag = laatste_zondag(vandaag)
     if zondag < START:
         e = editie_voor(START)
@@ -179,7 +210,7 @@ def bouw_site(vandaag: date, live_cache=None):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--modus", required=True,
-                   choices=["gepland", "proef", "nu", "site", "voorbeeld"])
+                   choices=["gepland", "proef", "nu", "site", "voorbeeld", "kerst", "kerst-proef"])
     p.add_argument("--datum", help="doe alsof het vandaag deze datum is (JJJJ-MM-DD), voor testen")
     args = p.parse_args()
 
@@ -197,11 +228,31 @@ def main():
         kop = kop_voor(zondag, False)
         (uit / "mail.html").write_text(
             mail_html(e, live, aftellen(zondag), site_url() or "https://voorbeeld.github.io/gierpost/",
-                      f"../kaarten/{e['kaart']}", kop), encoding="utf-8")
+                      f"../kaarten/{e['kaart']}", kop, logo_src="../beeld/logo.png"),
+            encoding="utf-8")
+        (uit / "kerst.html").write_text(
+            kerst_html(f"../kaarten/{e['kaart']}", "../beeld/kerst.jpg", "../beeld/kerst_logo.png",
+                       e["regio_naam"], aftellen(vandaag),
+                       site_url() or "https://voorbeeld.github.io/gierpost/"), encoding="utf-8")
         (uit / "mail.txt").write_text(mail_tekst(e, live, aftellen(zondag), site_url(), kop),
                                       encoding="utf-8")
         bouw_site(vandaag, live_cache=live)
         print(f"Voorbeeld voor zondag {sleutel} (week {iso_week(zondag)}) in {uit}")
+        return
+
+    if args.modus == "kerst-proef":
+        verstuur_kerst(vandaag, [os.environ["GMAIL_ADDRESS"].strip()], proef=True)
+        return
+    if args.modus == "kerst":
+        if "kerst" in staat:
+            print(f"De kerstmail is al verstuurd ({staat['kerst']}); niks gedaan.")
+            return
+        ontvangers = [a.strip() for a in os.environ["RECIPIENTS"].split(",") if a.strip()]
+        if not ontvangers:
+            raise SystemExit("RECIPIENTS is leeg: niemand om naar te mailen.")
+        verstuur_kerst(vandaag, ontvangers, proef=False)
+        staat["kerst"] = moment.isoformat(timespec="seconds")
+        schrijf_staat(staat)
         return
 
     live = live_voor(e)

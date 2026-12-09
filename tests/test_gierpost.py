@@ -146,6 +146,7 @@ with tempfile.TemporaryDirectory() as tmp:
     html = berichten[-1].get_body(("html",)).get_content()
     cids = [d.get("Content-ID") for d in berichten[-1].walk()]
     check("cid:foto" in html and "<foto>" in cids and "<kaart>" in cids, "foto niet ingesloten")
+    check("cid:logo" in html and "<logo>" in cids, "logo niet ingesloten")
     check("Tip van de week" in html and "Wikimedia Commons" in html, "tip of fotocredit ontbreekt")
     tekst = berichten[-1].get_body(("plain",)).get_content()
     check("TIP VAN DE WEEK" in tekst and "ZO ZIET HET ERUIT" in tekst, "tekstversie mist blokken")
@@ -157,6 +158,19 @@ with tempfile.TemporaryDirectory() as tmp:
     draai("gepland", datetime(2027, 6, 6, 9, 0), env)
     check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Pete's Gierpost: Eieren"),
           f"zomer: {verstuurd[-1]}")
+    # kerstmail: proef alleen naar Koen, echte één keer naar iedereen, met muts-foto en kaartje
+    draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)
+    check(verstuurd[-1] == ("koen@example.com", "[PROEF] Fijne kerst, pap!"), f"kerstproef: {verstuurd[-1]}")
+    draai("kerst", datetime(2026, 12, 24, 21, 0), env)
+    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Fijne kerst, pap!"), f"kerst: {verstuurd[-1]}")
+    html = berichten[-1].get_body(("html",)).get_content()
+    cids = [d.get("Content-ID") for d in berichten[-1].walk()]
+    check(all(c in html for c in ("cid:kerstfoto", "cid:logo", "cid:kaart"))
+          and all(c in cids for c in ("<kerstfoto>", "<logo>", "<kaart>")), "kerstmail mist plaatjes")
+    check("27 december" in html and "Liefs, Koen" in html and "Foto: jijzelf" in html, "kerstmail-tekst")
+    n = len(verstuurd)
+    draai("kerst", datetime(2026, 12, 24, 21, 5), env)
+    check(len(verstuurd) == n, "kerstmail dubbel verstuurd")
 
 if fouten:
     print("FOUT:\n- " + "\n- ".join(fouten))

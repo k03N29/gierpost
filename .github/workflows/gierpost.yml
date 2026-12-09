@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       modus:
-        description: "proef = nu een proefmail naar jezelf · nu = editie van afgelopen zondag alsnog versturen · site = alleen de site bijwerken"
+        description: "proef = nu een proefmail naar jezelf · nu = editie van afgelopen zondag alsnog versturen · site = alleen de site bijwerken · kerst-proef = de kerstmail naar jezelf · kerst = de kerstmail naar iedereen (kan maar één keer)"
         type: choice
-        options: [proef, nu, site]
+        options: [proef, nu, site, kerst-proef, kerst]
         default: proef
   push:
     branches: [main]
