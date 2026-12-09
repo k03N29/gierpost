@@ -1,7 +1,8 @@
 """Rendert de kaartjes voor Pete's Gierpost (eenmalig, bij het bouwen).
 
 Gebruik: python3 tools/maak_kaarten.py pad/naar/countries.geojson
-De wekelijkse run tekent niets: hij pakt alleen de PNG van de juiste regio.
+Maakt kaarten/week-01.png t/m week-53.png: per week de stip op de plek uit gierpost/route.py.
+De wekelijkse run tekent niets: hij pakt alleen de PNG van die week.
 Kaartdata: Natural Earth via world-atlas (publiek domein).
 """
 import json
@@ -17,6 +18,7 @@ from matplotlib.patches import Polygon
 HIER = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HIER))
 from gierpost.regios import REGIOS, ROUTE_HERFST, ROUTE_WINTER, ROUTE_VOORJAAR  # noqa: E402
+from gierpost.route import WEKEN, kaart_naam, positie  # noqa: E402
 
 ZEE = "#e6eef2"
 LAND = "#f5f0e6"
@@ -46,17 +48,46 @@ def teken_land(ax, geojson):
             ax.add_patch(Polygon(ring, closed=True, facecolor=LAND, edgecolor=GRENS, linewidth=0.35, zorder=1))
 
 
-def lijn(ax, punten, kleur, stijl, breedte=1.6, alpha=0.9):
+def lijn(ax, punten, kleur, stijl, breedte=1.6, alpha=0.9, zorder=3):
     ys = [p[0] for p in punten]
     xs = [p[1] for p in punten]
-    ax.plot(xs, ys, color=kleur, linestyle=stijl, linewidth=breedte, alpha=alpha, zorder=3,
+    ax.plot(xs, ys, color=kleur, linestyle=stijl, linewidth=breedte, alpha=alpha, zorder=zorder,
             solid_capstyle="round", dash_capstyle="round")
 
 
-def kaart(geojson, regio_sleutel, uit):
+SPOORKLEUR = {"heen": HERFST, "terug": VOORJAAR, "winter": WINTER, "winter-terug": WINTER}
+
+
+def nieuwe_kaart():
+    """Lege figuur met de vaste maat en het vaste assenstelsel van alle kaartjes."""
     verhouding = (LAT_MAX - LAT_MIN) / (LON_MAX - LON_MIN) / math.cos(math.radians(18))
     fig = plt.figure(figsize=(6, 6 * verhouding), dpi=160)
     ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(LON_MIN, LON_MAX)
+    ax.set_ylim(LAT_MIN, LAT_MAX)
+    ax.set_aspect(1 / math.cos(math.radians(18)))
+    ax.axis("off")
+    return fig, ax
+
+
+def teken_week(ax, week):
+    """Afgelegd stuk van de huidige reis (dik), plus de stip en het label van deze week."""
+    p = positie(week)
+    if p["spoor"] and len(p["spoor"]) > 1:
+        lijn(ax, p["spoor"], SPOORKLEUR[p["traject"]], "-", breedte=3.6, alpha=1.0, zorder=4)
+    ax.plot([p["lon"]], [p["lat"]], marker="o", markersize=17, color=STIP, alpha=0.18, zorder=6)
+    ax.plot([p["lon"]], [p["lat"]], marker="o", markersize=8.5, color=STIP,
+            markeredgecolor="white", markeredgewidth=1.6, zorder=7)
+    if p["label"]:
+        links = p["lon"] > 25  # rechts op de kaart is geen ruimte voor een label
+        ax.text(p["lon"] + (-1.6 if links else 1.6), p["lat"] - 0.4, p["label"], fontsize=10,
+                fontweight="bold", color=STIP, zorder=8, ha="right" if links else "left",
+                va="center", fontfamily="DejaVu Sans",
+                bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="none", alpha=0.85))
+
+
+def kaart(geojson, week, uit):
+    fig, ax = nieuwe_kaart()
     ax.set_facecolor(ZEE)
     fig.patch.set_facecolor(ZEE)
     teken_land(ax, geojson)
@@ -70,16 +101,7 @@ def kaart(geojson, regio_sleutel, uit):
     ax.text(hlon + 1.2, hlat + 0.6, "Strijen", fontsize=8, color=INKT, zorder=6,
             fontfamily="DejaVu Sans")
 
-    r = REGIOS[regio_sleutel]
-    ax.plot([r["lon"]], [r["lat"]], marker="o", markersize=17, color=STIP, alpha=0.18, zorder=6)
-    ax.plot([r["lon"]], [r["lat"]], marker="o", markersize=8.5, color=STIP,
-            markeredgecolor="white", markeredgewidth=1.6, zorder=7)
-    if regio_sleutel != "strijen":
-        dx, dy = r.get("label_dx", 1.6), r.get("label_dy", -0.4)
-        ax.text(r["lon"] + dx, r["lat"] + dy, r["naam"], fontsize=10, fontweight="bold",
-                color=STIP, zorder=8, ha=r.get("label_ha", "left"), va="center",
-                fontfamily="DejaVu Sans",
-                bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="none", alpha=0.85))
+    teken_week(ax, week)
 
     # legenda
     ax.plot([-20.5, -17.5], [-17.2, -17.2], color=HERFST, linestyle=(0, (4, 3)), linewidth=1.6)
@@ -91,10 +113,6 @@ def kaart(geojson, regio_sleutel, uit):
     ax.text(43, -21, "Route naar Klaassen e.a. (2014), gemiddeld en geschat",
             fontsize=5.5, color="#7a7a7a", ha="right", va="bottom")
 
-    ax.set_xlim(LON_MIN, LON_MAX)
-    ax.set_ylim(LAT_MIN, LAT_MAX)
-    ax.set_aspect(1 / math.cos(math.radians(18)))
-    ax.axis("off")
     fig.savefig(uit, dpi=160, facecolor=ZEE)
     plt.close(fig)
     try:  # kleiner bestand voor in de mail
@@ -108,9 +126,9 @@ def main():
     geojson = json.loads(Path(sys.argv[1]).read_text())
     uitmap = HIER / "kaarten"
     uitmap.mkdir(exist_ok=True)
-    for sleutel in REGIOS:
-        kaart(geojson, sleutel, uitmap / f"{sleutel}.png")
-        print("kaart:", sleutel)
+    for week in sorted(WEKEN):
+        kaart(geojson, week, uitmap / kaart_naam(week))
+        print("kaart:", kaart_naam(week))
 
 
 if __name__ == "__main__":

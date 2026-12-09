@@ -16,6 +16,7 @@ from gierpost import weer, kalender  # noqa: E402
 from gierpost.edities import EDITIES  # noqa: E402
 from gierpost.bronnen import BRONNEN  # noqa: E402
 from gierpost.regios import REGIOS  # noqa: E402
+from gierpost.route import WEKEN, kaart_naam, positie  # noqa: E402
 
 NEPWEER = {
     "regen_vorige": 31.2, "regen_komend": 12.0,
@@ -33,9 +34,12 @@ def check(voorwaarde, melding):
 
 
 # 1. Elke editie verwijst naar een bestaande regio, bron en kaart
+check(sorted(WEKEN) == sorted(EDITIES), "route.py en edities.py hebben niet dezelfde weken")
 for wk, e in EDITIES.items():
     check(e["regio"] in REGIOS, f"week {wk}: onbekende regio {e['regio']}")
-    check((gp.KAARTEN / f"{e['regio']}.png").exists(), f"week {wk}: kaart ontbreekt")
+    check((gp.KAARTEN / kaart_naam(wk)).exists(), f"week {wk}: kaart ontbreekt")
+    p = positie(wk)
+    check(-22 < p["lat"] < 58 and -22 < p["lon"] < 44, f"week {wk}: stip buiten de kaart")
     for b in e["bron"]:
         check(b in BRONNEN, f"week {wk}: onbekende bron {b}")
     if "wind" in e["live"]:

@@ -130,10 +130,10 @@ def site_html(huidig, archief, welkom=None):
     """huidig: (e, live, aftel, kop) of None; archief: lijst (e, zondag, nummer), nieuwste eerst."""
     if welkom:
         e, live, aftel, kop = welkom
-        hoofd = _editie_blok(e, live, aftel, kop, f"kaarten/{e['regio']}.png")
+        hoofd = _editie_blok(e, live, aftel, kop, f"kaarten/{e['kaart']}")
     else:
         e, live, aftel, kop = huidig
-        hoofd = _editie_blok(e, live, aftel, kop, f"kaarten/{e['regio']}.png")
+        hoofd = _editie_blok(e, live, aftel, kop, f"kaarten/{e['kaart']}")
     oud = ""
     if archief:
         items = []

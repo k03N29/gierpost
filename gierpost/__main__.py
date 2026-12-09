@@ -26,6 +26,7 @@ from .kalender import (START, VERZENDUUR, aftellen, iso_week, laatste_zondag,
                        mooie_datum, nu, nummer)
 from .opmaak import mail_html, mail_tekst, site_html
 from .regios import REGIOS
+from .route import kaart_naam
 
 HIER = Path(__file__).resolve().parent.parent
 STAAT = HIER / "staat" / "verzonden.json"
@@ -37,6 +38,7 @@ def editie_voor(zondag: date) -> dict:
     if nummer(zondag) == 1 and "eerste" in e:
         e.update(e["eerste"])
     e["regio_naam"] = REGIOS[e["regio"]]["naam"]
+    e["kaart"] = kaart_naam(iso_week(zondag))
     return e
 
 
@@ -89,7 +91,7 @@ def verstuur(e, live, zondag, ontvangers, proef):
     msg["To"] = ", ".join(ontvangers)
     msg.set_content(mail_tekst(e, live, aftel, site_url(), kop))
     msg.add_alternative(mail_html(e, live, aftel, site_url(), "cid:kaart", kop), subtype="html")
-    png = (KAARTEN / f"{e['regio']}.png").read_bytes()
+    png = (KAARTEN / e["kaart"]).read_bytes()
     msg.get_payload()[1].add_related(png, "image", "png", cid="<kaart>", filename="kaart.png")
 
     laatste_fout = None
@@ -167,7 +169,7 @@ def main():
         kop = kop_voor(zondag, False)
         (uit / "mail.html").write_text(
             mail_html(e, live, aftellen(zondag), site_url() or "https://voorbeeld.github.io/gierpost/",
-                      f"../kaarten/{e['regio']}.png", kop), encoding="utf-8")
+                      f"../kaarten/{e['kaart']}", kop), encoding="utf-8")
         (uit / "mail.txt").write_text(mail_tekst(e, live, aftellen(zondag), site_url(), kop),
                                       encoding="utf-8")
         bouw_site(vandaag, live_cache=live)

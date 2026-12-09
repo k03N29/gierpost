@@ -6,6 +6,9 @@ en welk weer hebben ze er. Plus een site met alle edities. Kost €0 en draait z
 ## Hoe het werkt
 
 - `gierpost/edities.py`: 53 vooraf geschreven edities, één per ISO-week, met bronnen.
+- `kaarten/week-01.png` t/m `week-53.png`: per week een kaartje. De stip schuift mee over de
+  route en tijdens de trek is het afgelegde stuk dik getekend. Waar de stip per week staat:
+  `gierpost/route.py`.
 - Elke zondag draait GitHub Actions `python3 -m gierpost --modus gepland`. Dat script pakt de
   editie van die week, haalt het weer op de plek van de vogels op (Open-Meteo, gratis), en
   mailt via Gmail. Valt het weer uit, dan gaat de mail zonder weerblokje.
