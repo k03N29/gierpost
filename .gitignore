@@ -1,0 +1,4 @@
+_site/
+_voorbeeld/
+__pycache__/
+*.pyc

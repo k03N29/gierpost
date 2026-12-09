@@ -1,0 +1,214 @@
+"""Pete's Gierpost.
+
+    python3 -m gierpost --modus gepland     zondag vanaf 9:00: editie versturen (één keer per week)
+    python3 -m gierpost --modus proef       nu een proefmail naar het eigen Gmail-adres
+    python3 -m gierpost --modus nu          editie van de afgelopen zondag alsnog versturen
+    python3 -m gierpost --modus site        alleen de site bijwerken
+    python3 -m gierpost --modus voorbeeld   mail + site lokaal als HTML, zonder versturen
+
+Omgevingsvariabelen (GitHub-secrets): GMAIL_ADDRESS, GMAIL_APP_PASSWORD, RECIPIENTS, SITE_URL.
+"""
+import argparse
+import json
+import os
+import shutil
+import smtplib
+import sys
+import time
+from datetime import date
+from email.message import EmailMessage
+from email.utils import formataddr
+from pathlib import Path
+
+from . import weer
+from .edities import EDITIES
+from .kalender import (START, VERZENDUUR, aftellen, iso_week, laatste_zondag,
+                       mooie_datum, nu, nummer)
+from .opmaak import mail_html, mail_tekst, site_html
+from .regios import REGIOS
+
+HIER = Path(__file__).resolve().parent.parent
+STAAT = HIER / "staat" / "verzonden.json"
+KAARTEN = HIER / "kaarten"
+
+
+def editie_voor(zondag: date) -> dict:
+    e = dict(EDITIES[iso_week(zondag)])
+    if nummer(zondag) == 1 and "eerste" in e:
+        e.update(e["eerste"])
+    e["regio_naam"] = REGIOS[e["regio"]]["naam"]
+    return e
+
+
+def live_voor(e: dict) -> list:
+    if not e.get("live"):
+        return []
+    r = REGIOS[e["regio"]]
+    w = weer.haal(r["lat"], r["lon"])
+    regels = []
+    for soort in e["live"]:
+        if soort == "regen":
+            regels.append(weer.blok_regen(w, r["naam"]))
+        elif soort == "wind":
+            koers, naam = e["koers"]
+            regels.append(weer.blok_wind(w, r["naam"], koers, naam))
+        elif soort == "heinenoord":
+            regels.append(weer.blok_heinenoord(w))
+        elif soort == "lokker":
+            regels.append(weer.blok_lokker(w))
+    return [x for x in regels if x]
+
+
+def kop_voor(zondag: date, proef: bool) -> str:
+    nr = nummer(zondag)
+    deel = f"nr. {nr}" if nr >= 1 else "proefnummer"
+    return f"{'[PROEF] ' if proef else ''}Pete's Gierpost · {deel} · zondag {mooie_datum(zondag)}"
+
+
+def lees_staat() -> dict:
+    return json.loads(STAAT.read_text()) if STAAT.exists() else {}
+
+
+def schrijf_staat(staat: dict):
+    STAAT.parent.mkdir(exist_ok=True)
+    STAAT.write_text(json.dumps(staat, indent=2, sort_keys=True) + "\n")
+
+
+def site_url() -> str:
+    return os.environ.get("SITE_URL", "").strip().lower()
+
+
+def verstuur(e, live, zondag, ontvangers, proef):
+    adres = os.environ["GMAIL_ADDRESS"].strip()
+    wachtwoord = os.environ["GMAIL_APP_PASSWORD"].replace(" ", "").strip()
+    kop = kop_voor(zondag, proef)
+    aftel = aftellen(zondag)
+    msg = EmailMessage()
+    msg["Subject"] = f"{'[PROEF] ' if proef else ''}Pete's Gierpost: {e['titel']}"
+    msg["From"] = formataddr(("Pete's Gierpost", adres))
+    msg["To"] = ", ".join(ontvangers)
+    msg.set_content(mail_tekst(e, live, aftel, site_url(), kop))
+    msg.add_alternative(mail_html(e, live, aftel, site_url(), "cid:kaart", kop), subtype="html")
+    png = (KAARTEN / f"{e['regio']}.png").read_bytes()
+    msg.get_payload()[1].add_related(png, "image", "png", cid="<kaart>", filename="kaart.png")
+
+    laatste_fout = None
+    for poging in range(3):
+        try:
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as s:
+                s.login(adres, wachtwoord)
+                s.send_message(msg)
+            print(f"Verstuurd naar {len(ontvangers)} adres(sen): {msg['Subject']}")
+            return
+        except smtplib.SMTPAuthenticationError:
+            raise SystemExit(
+                "Gmail weigert het app-wachtwoord. Waarschijnlijk is je Google-wachtwoord "
+                "veranderd. Maak een nieuw app-wachtwoord en zet het in het secret "
+                "GMAIL_APP_PASSWORD.")
+        except Exception as fout:  # netwerk: even wachten en opnieuw
+            laatste_fout = fout
+            time.sleep(20 * (poging + 1))
+    raise SystemExit(f"Versturen mislukt na 3 pogingen: {laatste_fout}")
+
+
+def bouw_site(vandaag: date, live_cache=None):
+    uit = HIER / "_site"
+    if uit.exists():
+        shutil.rmtree(uit)
+    (uit / "kaarten").mkdir(parents=True)
+    for png in KAARTEN.glob("*.png"):
+        shutil.copy(png, uit / "kaarten" / png.name)
+    zondag = laatste_zondag(vandaag)
+    if zondag < START:
+        e = editie_voor(START)
+        e = dict(e, titel="Welkom bij Pete's Gierpost",
+                 tekst=("De eerste editie komt op zondag 27 december om negen uur in je mail. "
+                        "Daarna elke zondag: waar je gierzwaluwen nu ongeveer zitten, wat ze "
+                        "daar doen en welk weer ze er hebben. Nu, met kerst, zitten ze zo ver "
+                        "van Heinenoord als ze het hele jaar komen: rond Malawi en Mozambique."))
+        live = live_cache if live_cache is not None else live_voor(e)
+        welkom = (e, live, aftellen(vandaag), "Pete's Gierpost · vanaf 27 december")
+        html = site_html(None, [], welkom=welkom)
+    else:
+        e = editie_voor(zondag)
+        live = live_cache if live_cache is not None else live_voor(e)
+        huidig = (e, live, aftellen(zondag), kop_voor(zondag, False))
+        archief = []
+        z = zondag
+        while True:
+            z = date.fromordinal(z.toordinal() - 7)
+            if z < START:
+                break
+            archief.append((editie_voor(z), z, nummer(z)))
+        html = site_html(huidig, archief)
+    (uit / "index.html").write_text(html, encoding="utf-8")
+    (uit / ".nojekyll").write_text("")
+    print(f"Site gebouwd in {uit}")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--modus", required=True,
+                   choices=["gepland", "proef", "nu", "site", "voorbeeld"])
+    p.add_argument("--datum", help="doe alsof het vandaag deze datum is (JJJJ-MM-DD), voor testen")
+    args = p.parse_args()
+
+    moment = nu()
+    vandaag = date.fromisoformat(args.datum) if args.datum else moment.date()
+    zondag = laatste_zondag(vandaag)
+    e = editie_voor(zondag)
+    staat = lees_staat()
+    sleutel = zondag.isoformat()
+
+    if args.modus == "voorbeeld":
+        live = live_voor(e)
+        uit = HIER / "_voorbeeld"
+        uit.mkdir(exist_ok=True)
+        kop = kop_voor(zondag, False)
+        (uit / "mail.html").write_text(
+            mail_html(e, live, aftellen(zondag), site_url() or "https://voorbeeld.github.io/gierpost/",
+                      f"../kaarten/{e['regio']}.png", kop), encoding="utf-8")
+        (uit / "mail.txt").write_text(mail_tekst(e, live, aftellen(zondag), site_url(), kop),
+                                      encoding="utf-8")
+        bouw_site(vandaag, live_cache=live)
+        print(f"Voorbeeld voor zondag {sleutel} (week {iso_week(zondag)}) in {uit}")
+        return
+
+    live = live_voor(e)
+
+    if args.modus == "gepland":
+        if vandaag.weekday() != 6:
+            print("Geen zondag, niks te doen.")
+        elif moment.hour < VERZENDUUR and not args.datum:
+            print(f"Nog geen {VERZENDUUR}:00 in Nederland, deze run slaat over.")
+        elif sleutel in staat:
+            print(f"Editie van {sleutel} is al verstuurd.")
+        elif zondag < START:
+            verstuur(e, live, zondag, [os.environ["GMAIL_ADDRESS"].strip()], proef=True)
+            staat[sleutel] = moment.isoformat(timespec="seconds") + " (proef)"
+            schrijf_staat(staat)
+        else:
+            ontvangers = [a.strip() for a in os.environ["RECIPIENTS"].split(",") if a.strip()]
+            if not ontvangers:
+                raise SystemExit("RECIPIENTS is leeg: niemand om naar te mailen.")
+            verstuur(e, live, zondag, ontvangers, proef=False)
+            staat[sleutel] = moment.isoformat(timespec="seconds")
+            schrijf_staat(staat)
+    elif args.modus == "proef":
+        verstuur(e, live, zondag, [os.environ["GMAIL_ADDRESS"].strip()], proef=True)
+    elif args.modus == "nu":
+        if zondag < START:
+            raise SystemExit("De krant is nog niet begonnen; gebruik 'proef'.")
+        if sleutel in staat and "proef" not in staat[sleutel]:
+            print(f"Editie van {sleutel} is al verstuurd; niks gedaan.")
+        else:
+            ontvangers = [a.strip() for a in os.environ["RECIPIENTS"].split(",") if a.strip()]
+            verstuur(e, live, zondag, ontvangers, proef=False)
+            staat[sleutel] = moment.isoformat(timespec="seconds") + " (handmatig)"
+            schrijf_staat(staat)
+
+    bouw_site(vandaag, live_cache=live)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

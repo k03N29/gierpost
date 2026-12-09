@@ -1,0 +1,126 @@
+"""Droge test: alle weken renderen, verzendlogica met nep-SMTP, geen netwerk nodig.
+
+    python3 tests/test_gierpost.py
+"""
+import os
+import sys
+import tempfile
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import gierpost.__main__ as gp  # noqa: E402
+from gierpost import weer, kalender  # noqa: E402
+from gierpost.edities import EDITIES  # noqa: E402
+from gierpost.bronnen import BRONNEN  # noqa: E402
+from gierpost.regios import REGIOS  # noqa: E402
+
+NEPWEER = {
+    "regen_vorige": 31.2, "regen_komend": 12.0,
+    "tmax": [13, 12, 14, 18, 20, 21, 19], "regen_dagen": [4, 6, 1, 0, 0, 2, 0],
+    "wind_snelheid": [22, 30, 18], "wind_richting": [190, 200, 170],
+    "zonsondergang": "21:58",
+}
+
+fouten = []
+
+
+def check(voorwaarde, melding):
+    if not voorwaarde:
+        fouten.append(melding)
+
+
+# 1. Elke editie verwijst naar een bestaande regio, bron en kaart
+for wk, e in EDITIES.items():
+    check(e["regio"] in REGIOS, f"week {wk}: onbekende regio {e['regio']}")
+    check((gp.KAARTEN / f"{e['regio']}.png").exists(), f"week {wk}: kaart ontbreekt")
+    for b in e["bron"]:
+        check(b in BRONNEN, f"week {wk}: onbekende bron {b}")
+    if "wind" in e["live"]:
+        check("koers" in e, f"week {wk}: wind zonder koers")
+    check(len(e["tekst"]) < 600 and len(e["weetje"]) < 400, f"week {wk}: te lang")
+
+# 2. Alle weken renderen met én zonder weer
+with mock.patch.object(weer, "haal", return_value=None):
+    for wk in EDITIES:
+        e = gp.editie_voor(date(2027, 1, 3) + timedelta(weeks=wk))
+        gp.mail_html(e, gp.live_voor(e), "x", "https://x", "cid:kaart", "kop")
+with mock.patch.object(weer, "haal", return_value=NEPWEER):
+    z = date(2026, 12, 27)
+    for i in range(60):
+        e = gp.editie_voor(z)
+        live = gp.live_voor(e)
+        check(all(live), f"{z}: leeg live-blok")
+        z += timedelta(weeks=1)
+
+# 3. Datums
+check(kalender.laatste_zondag(date(2026, 12, 9)) == date(2026, 12, 6), "laatste zondag")
+check(kalender.laatste_zondag(date(2026, 12, 27)) == date(2026, 12, 27), "zondag zelf")
+check(kalender.nummer(date(2026, 12, 27)) == 1, "nummer 1")
+check(kalender.nummer(date(2027, 1, 3)) == 2, "nummer 2")
+check(kalender.iso_week(date(2027, 1, 3)) == 53, "week 53 bestaat in 2026")
+check(gp.editie_voor(date(2026, 12, 27))["titel"] == "Welkom bij Pete's Gierpost", "eerste editie")
+check(gp.editie_voor(date(2028, 1, 2))["titel"] == "Een jaar rond", "jaar later")
+
+# 4. Verzendlogica met nep-SMTP en nepklok
+verstuurd = []
+
+
+class NepSMTP:
+    def __init__(self, *a, **k): pass
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def login(self, a, w): pass
+    def send_message(self, m): verstuurd.append((m["To"], m["Subject"]))
+
+
+def draai(modus, wanneer: datetime, env):
+    with mock.patch.object(gp, "nu", return_value=wanneer.replace(tzinfo=kalender.TZ)), \
+         mock.patch.object(gp.smtplib, "SMTP_SSL", NepSMTP), \
+         mock.patch.object(weer, "haal", return_value=NEPWEER), \
+         mock.patch.dict(os.environ, env, clear=False), \
+         mock.patch.object(sys, "argv", ["gierpost", "--modus", modus]):
+        gp.main()
+
+
+env = {"GMAIL_ADDRESS": "koen@example.com", "GMAIL_APP_PASSWORD": "abcd efgh ijkl mnop",
+       "RECIPIENTS": "koen@example.com, pete@example.com", "SITE_URL": "https://koen.github.io/gierpost/"}
+
+with tempfile.TemporaryDirectory() as tmp:
+    gp.STAAT = Path(tmp) / "verzonden.json"
+    # zondag 13 dec, 8:00 -> niks; 9:05 -> proef naar Koen alleen; 11:00 -> niet nog eens
+    draai("gepland", datetime(2026, 12, 13, 8, 0), env)
+    check(len(verstuurd) == 0, "voor negen uur verstuurd")
+    draai("gepland", datetime(2026, 12, 13, 9, 5), env)
+    check(verstuurd == [("koen@example.com", "[PROEF] Pete's Gierpost: Daglengte is breedtegraad")],
+          f"proef 13 dec: {verstuurd}")
+    draai("gepland", datetime(2026, 12, 13, 11, 0), env)
+    check(len(verstuurd) == 1, "dubbel verstuurd")
+    # maandag: niks
+    draai("gepland", datetime(2026, 12, 14, 9, 0), env)
+    check(len(verstuurd) == 1, "maandag verstuurd")
+    # 27 dec: echte editie naar beide
+    draai("gepland", datetime(2026, 12, 27, 9, 1), env)
+    check(verstuurd[-1] == ("koen@example.com, pete@example.com",
+                            "Pete's Gierpost: Welkom bij Pete's Gierpost"), f"start: {verstuurd[-1]}")
+    draai("gepland", datetime(2026, 12, 27, 10, 0), env)
+    check(len(verstuurd) == 2, "start dubbel")
+    # 'nu' op dinsdag na een gemiste zondag
+    draai("nu", datetime(2027, 1, 5, 20, 0), env)
+    check(len(verstuurd) == 3 and "Het jaar in vier datums" in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
+    draai("nu", datetime(2027, 1, 6, 20, 0), env)
+    check(len(verstuurd) == 3, "nu dubbel")
+    # proef mag altijd
+    draai("proef", datetime(2027, 1, 6, 20, 0), env)
+    check(verstuurd[-1][0] == "koen@example.com", "proef-ontvanger")
+    # zomertijd: 7:00 UTC = 9:00 lokaal
+    draai("gepland", datetime(2027, 6, 6, 9, 0), env)
+    check("Week één" in verstuurd[-1][1] or "Volhouden" in verstuurd[-1][1] or len(verstuurd) == 5,
+          f"zomer: {verstuurd[-1]}")
+
+if fouten:
+    print("FOUT:\n- " + "\n- ".join(fouten))
+    sys.exit(1)
+print(f"Alles goed: {len(EDITIES)} edities, {len(verstuurd)} nepmails.")

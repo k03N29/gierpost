@@ -1,0 +1,66 @@
+name: Pete's Gierpost
+
+on:
+  schedule:
+    - cron: "0 7 * * 0"    # zondag 9:00 Nederlandse zomertijd
+    - cron: "0 8 * * 0"    # zondag 9:00 Nederlandse wintertijd
+    - cron: "0 10 * * 0"   # vangnet als GitHub een eerdere run overslaat
+  workflow_dispatch:
+    inputs:
+      modus:
+        description: "proef = nu een proefmail naar jezelf · nu = editie van afgelopen zondag alsnog versturen · site = alleen de site bijwerken"
+        type: choice
+        options: [proef, nu, site]
+        default: proef
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: gierpost
+  cancel-in-progress: false
+
+jobs:
+  gierpost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gierpost
+        env:
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENTS: ${{ secrets.RECIPIENTS }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          MODUS: ${{ github.event_name == 'schedule' && 'gepland' || (github.event_name == 'push' && 'site' || inputs.modus) }}
+        run: python3 -m gierpost --modus "$MODUS"
+
+      - name: Verzendlog bewaren (houdt de repo meteen actief)
+        if: always()
+        run: |
+          git config user.name "gierpost-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add staat/
+          git diff --cached --quiet || (git commit -m "Gierpost: verzendlog bijgewerkt" && git push)
+
+      - name: Workflow wakker houden
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/gierpost.yml/enable" || true
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
