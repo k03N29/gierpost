@@ -377,8 +377,9 @@ EDITIES = {
              bron=["fiche"]),
     49: dict(regio="zo-afrika", live=AFRIKA,
              titel="Dubbelganger",
-             tekst="Ziet iemand in Malawi een gierzwaluw, dan is het nog maar de vraag of het een "
-                   "van de jouwe is. Of zelfs een gewone gierzwaluw.",
+             tekst="In Malawi vliegen in deze tijd allerlei soorten gierzwaluwen door elkaar. Een "
+                   "donkere gierzwaluw hoog in de lucht is daar dus niet vanzelf een van onze "
+                   "gierzwaluwen: er vliegen soorten die er bijna precies hetzelfde uitzien.",
              weetje="Waarnemingen in Afrika zijn lastig, omdat de gierzwaluw daar makkelijk te "
                     "verwarren is met de Kaapse gierzwaluw (Apus barbatus).",
              bron=["klaassen2014"]),
