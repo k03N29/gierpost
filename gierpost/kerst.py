@@ -12,7 +12,8 @@ ALINEAS = [
     "Hierbij jouw eigen wekelijkse gierzwaluw-mailservice.",
     "Vanaf nu krijg je elke zondag om negen uur een mail: waar jouw gierzwaluwen op dat "
     "moment ongeveer zitten, wat ze daar doen en wat voor weer ze er hebben. Met een kaartje, "
-    "een foto van de plek, een weetje en een tip voor thuis.",
+    "een foto van een gierzwaluw op die plek (of van de plek zelf), een flink weetje uit het "
+    "onderzoek en een tip voor thuis.",
     "De eerste komt zondag 27 december. Nu, met kerst, zitten ze rond Malawi en Mozambique: "
     "zo ver van Strijen als ze het hele jaar komen.",
 ]

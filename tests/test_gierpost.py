@@ -92,12 +92,13 @@ check(kalender.iso_week(date(2027, 1, 3)) == 53, "week 53 bestaat in 2026")
 check(gp.editie_voor(date(2026, 12, 27))["titel"].startswith("Welkom bij Pete's Gierpost"), "eerste editie")
 check(gp.editie_voor(date(2027, 12, 26))["titel"].startswith("Kerst in de regentijd"), "jaar later")
 # de zondagmail gaat over de week erna: welkom thuis op de zondag na 8 mei, eieren eind mei
-check(kalender.editie_week(date(2027, 5, 9)) == 19 and gp.editie_voor(date(2027, 5, 9))["titel"] == "Welkom thuis",
+T = lambda wk: EDITIES[wk]["titel"]  # noqa: E731
+check(kalender.editie_week(date(2027, 5, 9)) == 19 and gp.editie_voor(date(2027, 5, 9))["titel"] == T(19),
       "welkom thuis valt niet op 9 mei")
-check(gp.editie_voor(date(2027, 5, 23))["titel"] == "Eieren", "eieren niet eind mei")
-check(gp.editie_voor(date(2027, 6, 13))["titel"] == "Week één: blind en kaal", "jongen niet half juni")
-check(gp.editie_voor(date(2027, 1, 10), week=30)["titel"] == "Opdrukken en wegwezen", "proef van een andere week")
-check(gp.editie_voor(date(2026, 12, 27), week=53)["titel"] == "Het jaar in vier datums", "geforceerde week negeert welkom")
+check(kalender.editie_week(date(2027, 5, 23)) == 21 and "ei" in EDITIES[21]["titel"].lower(), "eieren niet eind mei")
+check(kalender.editie_week(date(2027, 6, 13)) == 24 and "jong" in EDITIES[24]["tekst"].lower(), "jongen niet half juni")
+check(gp.editie_voor(date(2027, 1, 10), week=30)["titel"] == T(30), "proef van een andere week")
+check(gp.editie_voor(date(2026, 12, 27), week=53)["titel"] == T(53), "geforceerde week negeert welkom")
 
 # 4. Verzendlogica met nep-SMTP en nepklok
 verstuurd = []
@@ -135,7 +136,7 @@ with tempfile.TemporaryDirectory() as tmp:
     draai("gepland", datetime(2026, 12, 13, 8, 0), env)
     check(len(verstuurd) == 0, "voor negen uur verstuurd")
     draai("gepland", datetime(2026, 12, 13, 9, 5), env)
-    check(verstuurd == [("koen@example.com", "[PROEF] Pete's Gierpost: Waarom geen live stip?")],
+    check(verstuurd == [("koen@example.com", f"[PROEF] Pete's Gierpost: {T(51)}")],
           f"proef 13 dec: {verstuurd}")
     draai("gepland", datetime(2026, 12, 13, 11, 0), env)
     check(len(verstuurd) == 1, "dubbel verstuurd")
@@ -150,7 +151,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check(len(verstuurd) == 2, "start dubbel")
     # 'nu' op dinsdag na een gemiste zondag
     draai("nu", datetime(2027, 1, 5, 20, 0), env)
-    check(len(verstuurd) == 3 and "Halverwege de winterreis" in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
+    check(len(verstuurd) == 3 and T(1) in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
     draai("nu", datetime(2027, 1, 6, 20, 0), env)
     check(len(verstuurd) == 3, "nu dubbel")
     # proef mag altijd
@@ -170,7 +171,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("cid:foto" not in html and "wikimedia.org/" in html, "foto-terugval werkt niet")
     # zomertijd: 7:00 UTC = 9:00 lokaal
     draai("gepland", datetime(2027, 6, 6, 9, 0), env)
-    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Pete's Gierpost: Drie weken broeden"),
+    check(verstuurd[-1] == ("koen@example.com, pete@example.com", f"Pete's Gierpost: {T(23)}"),
           f"zomer: {verstuurd[-1]}")
     # kerstmail: proef alleen naar Koen, echte één keer naar iedereen, met muts-foto en kaartje
     draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)
