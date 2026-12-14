@@ -44,9 +44,15 @@ Actions → Pete's Gierpost → Run workflow, en kies:
   (1-53), dan krijg je de editie van die week; leeg laten = de editie van komende zondag.
 - **nu**: stuurt de editie van afgelopen zondag alsnog naar `RECIPIENTS` (als die nog niet ging).
 - **site**: werkt alleen de site bij.
-- **kerst-proef**: stuurt de kerstmail naar `GMAIL_ADDRESS`, om hem zelf te bekijken.
+- **kerst-proef**: stuurt de kerstmail en anderhalve minuut later nr. 1 naar `GMAIL_ADDRESS`,
+  precies zoals Pete ze krijgt.
 - **kerst**: stuurt de kerstmail naar `RECIPIENTS`. Kan maar één keer; daarna doet hij niks meer.
-  De tekst staat in `gierpost/kerst.py`.
+  Op of na zondag 27 december komt nr. 1 anderhalve minuut later mee. Op 27 december zelf gaat
+  nr. 1 daarom niet om negen uur 's ochtends, maar pas als je op **kerst** drukt (zo bederf je de
+  verrassing niet). De tekst staat in `gierpost/kerst.py`.
+
+Vanaf je telefoon kan het ook: in de app GitHub Mobile via de repository → Actions → Workflows →
+Pete's Gierpost → Run workflow, of in de browser op github.com (zelfde weg).
 
 ## Als GitHub je mailt dat een run mislukt is
 

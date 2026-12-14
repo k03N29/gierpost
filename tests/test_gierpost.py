@@ -135,6 +135,7 @@ def draai(modus, wanneer: datetime, env, foto=NEPFOTO):
 env = {"GMAIL_ADDRESS": "koen@example.com", "GMAIL_APP_PASSWORD": "abcd efgh ijkl mnop",
        "RECIPIENTS": "koen@example.com, pete@example.com", "SITE_URL": "https://koen.github.io/gierpost/"}
 
+gp.PAUZE_NA_KERST = 0
 with tempfile.TemporaryDirectory() as tmp:
     gp.STAAT = Path(tmp) / "verzonden.json"
     # zondag 13 dec, 8:00 -> niks; 9:05 -> proef naar Koen alleen; 11:00 -> niet nog eens
@@ -148,17 +149,27 @@ with tempfile.TemporaryDirectory() as tmp:
     # maandag: niks
     draai("gepland", datetime(2026, 12, 14, 9, 0), env)
     check(len(verstuurd) == 1, "maandag verstuurd")
-    # 27 dec: echte editie naar beide
+    # 27 dec (derde kerstdag): 's ochtends niks, want nr. 1 gaat mee met de kerstmail
     draai("gepland", datetime(2026, 12, 27, 9, 1), env)
-    check(verstuurd[-1][0] == "koen@example.com, pete@example.com"
-          and verstuurd[-1][1].startswith("Pete's Gierpost: Welkom bij Pete's Gierpost"), f"start: {verstuurd[-1]}")
-    draai("gepland", datetime(2026, 12, 27, 10, 0), env)
-    check(len(verstuurd) == 2, "start dubbel")
+    check(len(verstuurd) == 1, "nr. 1 ging al voor de kerstmail de deur uit")
+    draai("kerst", datetime(2026, 12, 27, 15, 0), env)
+    beide = "koen@example.com, pete@example.com"
+    check(verstuurd[-2] == (beide, "Kerstpost van je gierzwaluwen") and verstuurd[-1][0] == beide
+          and verstuurd[-1][1].startswith("Pete's Gierpost: Welkom bij Pete's Gierpost"), f"kerst + nr. 1: {verstuurd[-2:]}")
+    html = berichten[-2].get_body(("html",)).get_content()
+    cids = [d.get("Content-ID") for d in berichten[-2].walk()]
+    check(all(c in html for c in ("cid:kerstfoto", "cid:duo", "cid:logo", "cid:kaart"))
+          and all(c in cids for c in ("<kerstfoto>", "<duo>", "<logo>", "<kaart>")), "kerstmail mist plaatjes")
+    check("over een paar minuten" in html and "Beste Peter" in html and "je gierzwaluwen" in html
+          and "over 132 dagen" in html and "negen uur" in html and "github.io" not in html, "kerstmail-tekst")
+    draai("gepland", datetime(2026, 12, 27, 16, 0), env)
+    draai("kerst", datetime(2026, 12, 27, 16, 5), env)
+    check(len(verstuurd) == 3, "kerstmail of nr. 1 dubbel verstuurd")
     # 'nu' op dinsdag na een gemiste zondag
     draai("nu", datetime(2027, 1, 5, 20, 0), env)
-    check(len(verstuurd) == 3 and T(1) in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
+    check(len(verstuurd) == 4 and T(1) in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
     draai("nu", datetime(2027, 1, 6, 20, 0), env)
-    check(len(verstuurd) == 3, "nu dubbel")
+    check(len(verstuurd) == 4, "nu dubbel")
     # proef mag altijd
     draai("proef", datetime(2027, 1, 6, 20, 0), env)
     check(verstuurd[-1][0] == "koen@example.com", "proef-ontvanger")
@@ -178,20 +189,22 @@ with tempfile.TemporaryDirectory() as tmp:
     draai("gepland", datetime(2027, 6, 6, 9, 0), env)
     check(verstuurd[-1] == ("koen@example.com, pete@example.com", f"Pete's Gierpost: {T(23)}"),
           f"zomer: {verstuurd[-1]}")
-    # kerstmail: proef alleen naar Koen, echte één keer naar iedereen, met muts-foto en kaartje
-    draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)
-    check(verstuurd[-1] == ("koen@example.com", "[PROEF] Kerstpost van je gierzwaluwen"), f"kerstproef: {verstuurd[-1]}")
-    draai("kerst", datetime(2026, 12, 24, 21, 0), env)
-    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Kerstpost van je gierzwaluwen"), f"kerst: {verstuurd[-1]}")
-    html = berichten[-1].get_body(("html",)).get_content()
-    cids = [d.get("Content-ID") for d in berichten[-1].walk()]
-    check(all(c in html for c in ("cid:kerstfoto", "cid:duo", "cid:logo", "cid:kaart"))
-          and all(c in cids for c in ("<kerstfoto>", "<duo>", "<logo>", "<kaart>")), "kerstmail mist plaatjes")
-    check("27 december" in html and "Beste Peter" in html and "je gierzwaluwen" in html
-          and "over 135 dagen" in html and "negen uur" in html, "kerstmail-tekst")
+    # kerst-proef: kerstmail en daarna nr. 1, allebei alleen naar Koen
     n = len(verstuurd)
-    draai("kerst", datetime(2026, 12, 24, 21, 5), env)
-    check(len(verstuurd) == n, "kerstmail dubbel verstuurd")
+    draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)
+    check(len(verstuurd) == n + 2 and verstuurd[n] == ("koen@example.com", "[PROEF] Kerstpost van je gierzwaluwen")
+          and verstuurd[n + 1][0] == "koen@example.com" and "Welkom bij" in verstuurd[n + 1][1],
+          f"kerstproef: {verstuurd[n:]}")
+
+# kerstmail al voor 27 december: dan gaat nr. 1 gewoon zondagochtend om negen uur
+with tempfile.TemporaryDirectory() as tmp:
+    gp.STAAT = Path(tmp) / "verzonden.json"
+    n = len(verstuurd)
+    draai("kerst", datetime(2026, 12, 24, 21, 0), env)
+    check(len(verstuurd) == n + 1 and "zondag 27 december" in berichten[-1].get_body(("html",)).get_content(),
+          "kerstmail op kerstavond")
+    draai("gepland", datetime(2026, 12, 27, 9, 1), env)
+    check(len(verstuurd) == n + 2 and verstuurd[-1][1].startswith("Pete's Gierpost: Welkom bij Pete's Gierpost"), "nr. 1 na kerstavond")
 
 if fouten:
     print("FOUT:\n- " + "\n- ".join(fouten))

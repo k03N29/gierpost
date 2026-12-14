@@ -39,6 +39,10 @@ LOGO = HIER / "beeld" / "logo.png"
 KERST_FOTO = HIER / "beeld" / "kerst.jpg"
 KERST_LOGO = HIER / "beeld" / "kerst_logo.png"
 KERST_DUO = HIER / "beeld" / "kerst_duo.jpg"
+# De eerste editie gaat mee met de kerstmail; de kerstmail eerst, dit aantal seconden later nr. 1.
+PAUZE_NA_KERST = 90
+EERSTE_MEE = "De eerste komt over een paar minuten al binnen."
+EERSTE_LATER = "De eerste mail komt al op zondag 27 december."
 # Wikimedia wil een eigen User-Agent; bewust zonder namen of adressen.
 FOTO_UA = {"User-Agent": "weekly-newsletter-bot/1.0 (+https://www.mediawiki.org/wiki/API:Etiquette)"}
 
@@ -125,14 +129,14 @@ def nieuw_bericht(onderwerp, ontvangers):
     return msg
 
 
-def verstuur_kerst(vandaag, ontvangers, proef):
+def verstuur_kerst(vandaag, ontvangers, proef, eerste_zin):
     e = editie_voor(laatste_zondag(vandaag))
     dagen = dagen_tot_terug(vandaag)
     kop = f"{'[PROEF] ' if proef else ''}{KERST_KOP}"
     msg = nieuw_bericht(f"{'[PROEF] ' if proef else ''}{KERST_ONDERWERP}", ontvangers)
-    msg.set_content(kerst_tekst(dagen, site_url(), kop))
+    msg.set_content(kerst_tekst(dagen, eerste_zin, kop))
     msg.add_alternative(kerst_html("cid:kaart", "cid:kerstfoto", "cid:duo", "cid:logo", e["regio_naam"],
-                                   dagen, site_url(), kop), subtype="html")
+                                   dagen, eerste_zin, kop), subtype="html")
     html = msg.get_payload()[1]
     html.add_related(KERST_LOGO.read_bytes(), "image", "png", cid="<logo>", filename="logo.png")
     html.add_related(KERST_FOTO.read_bytes(), "image", "jpeg", cid="<kerstfoto>", filename="kerst.jpg")
@@ -251,15 +255,21 @@ def main():
         (uit / "kerst.html").write_text(
             kerst_html(f"../kaarten/{e['kaart']}", "../beeld/kerst.jpg", "../beeld/kerst_duo.jpg",
                        "../beeld/kerst_logo.png", e["regio_naam"], dagen_tot_terug(vandaag),
-                       site_url() or "https://voorbeeld.github.io/gierpost/"), encoding="utf-8")
+                       EERSTE_MEE), encoding="utf-8")
         (uit / "mail.txt").write_text(mail_tekst(e, live, aftellen(zondag), site_url(), kop),
                                       encoding="utf-8")
         bouw_site(vandaag, live_cache=live)
         print(f"Voorbeeld voor zondag {sleutel} (week {e['week']}) in {uit}")
         return
 
+    eerste_sleutel = START.isoformat()
     if args.modus == "kerst-proef":
-        verstuur_kerst(vandaag, [os.environ["GMAIL_ADDRESS"].strip()], proef=True)
+        # precies wat Pete krijgt: de kerstmail en daarna nr. 1, maar alleen naar het eigen adres
+        mij = [os.environ["GMAIL_ADDRESS"].strip()]
+        verstuur_kerst(vandaag, mij, proef=True, eerste_zin=EERSTE_MEE)
+        time.sleep(PAUZE_NA_KERST)
+        e1 = editie_voor(START)
+        verstuur(e1, live_voor(e1), START, mij, proef=True)
         return
     if args.modus == "kerst":
         if "kerst" in staat:
@@ -268,9 +278,17 @@ def main():
         ontvangers = [a.strip() for a in os.environ["RECIPIENTS"].split(",") if a.strip()]
         if not ontvangers:
             raise SystemExit("RECIPIENTS is leeg: niemand om naar te mailen.")
-        verstuur_kerst(vandaag, ontvangers, proef=False)
+        eerste_mee = vandaag >= START and eerste_sleutel not in staat
+        verstuur_kerst(vandaag, ontvangers, proef=False,
+                       eerste_zin=EERSTE_MEE if eerste_mee else EERSTE_LATER)
         staat["kerst"] = moment.isoformat(timespec="seconds")
         schrijf_staat(staat)
+        if eerste_mee:
+            time.sleep(PAUZE_NA_KERST)
+            e1 = editie_voor(START)
+            verstuur(e1, live_voor(e1), START, ontvangers, proef=False)
+            staat[eerste_sleutel] = nu().isoformat(timespec="seconds") + " (met de kerstmail)"
+            schrijf_staat(staat)
         return
 
     live = live_voor(e)
@@ -282,6 +300,8 @@ def main():
             print(f"Nog geen {VERZENDUUR}:00 in Nederland, deze run slaat over.")
         elif sleutel in staat:
             print(f"Editie van {sleutel} is al verstuurd.")
+        elif zondag == START and "kerst" not in staat:
+            print("Nr. 1 gaat mee met de kerstmail (Run workflow, modus kerst). Nu niks verstuurd.")
         elif zondag < START:
             verstuur(e, live, zondag, [os.environ["GMAIL_ADDRESS"].strip()], proef=True)
             staat[sleutel] = moment.isoformat(timespec="seconds") + " (proef)"
