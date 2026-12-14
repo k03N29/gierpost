@@ -885,8 +885,7 @@ EDITIES = {
                     "vogels buiten de broedtijd, gestuurd door het maanlicht.\n\n"
                     "In de broedtijd week hij daar wel van af. De onderzoekers denken aan de "
                     "lichtgloed boven steden en dorpen, die de nacht minder donker maakt. Daarover "
-                    "binnenkort meer. Een slaapplek van gierzwaluwen in Afrika is overigens nog nooit "
-                    "gevonden, en na deze vogel is dat geen wonder meer.",
+                    "binnenkort meer.",
              bron=["klaassen2014", "kearsley2025", "hedenstrom2016"]),
     37: dict(regio="congo", live=AFRIKA,
              titel="Regen is eten: thermiekbellen vol luchtplankton",
@@ -1265,30 +1264,37 @@ EDITIES = {
                     "dus bij een gemiddelde stip.",
              bron=["uct", "morganti2024", "morganti2018", "wellbrock2022b"]),
     52: dict(regio="zo-afrika", live=AFRIKA,
-             titel="Kerst in de regentijd: waarom je gierzwaluwen nu juist rond Malawi zitten",
-             tekst="De stip staat zo ver van Strijen als hij het hele jaar komt: in het zuidoosten "
-                   "van Afrika, bijna 8.000 kilometer hemelsbreed van de stal. Dat is opvallend, "
-                   "want in september waren ze al in het Congobekken, het grote regenwoud rond de "
-                   "evenaar. Waarom daar niet gewoon blijven?\n\n"
-                   "Toch deden alle Nederlandse vogels met een logger het: tussen eind oktober en "
-                   "eind februari maakten ze een uitstap naar het zuidoosten, vooral naar Malawi en "
-                   "Mozambique. En dat valt samen met de regentijd daar: in Mozambique valt de meeste "
-                   "regen van oktober tot maart.",
-             weetje="Al in 1972 schreef de Britse vogelkenner Reginald Moreau dat gierzwaluwen "
-                    "'s winters zo'n beetje overal ten zuiden van de Sahara opduiken, en dat ze steeds "
-                    "weer samen met de regen komen. De loggers bevestigen dat: de Nederlandse vogels "
-                    "lijken de regen te volgen.\n\n"
-                    "De verklaring zit waarschijnlijk in het menu. Een gierzwaluw eet wat er door de "
-                    "lucht zweeft, en na een flinke bui zit de lucht vol: vliegende mieren en "
-                    "termieten komen massaal uit de grond, muggen uit het water, en de opstijgende "
-                    "lucht van een onweersbui tilt dat de hoogte in, precies waar een gierzwaluw "
-                    "jaagt.\n\n"
-                    "Ook de omweg op de trek past in dat plaatje. Nederlandse en Zweedse "
-                    "gierzwaluwen nemen niet de kortste weg naar het Congobekken, maar maken in najaar "
-                    "en voorjaar een bocht door tropisch West-Afrika. Gemiddeld vlogen de Nederlandse "
-                    "vogels in het najaar 8.914 kilometer van de kast naar het Congobekken, en in het "
-                    "voorjaar 8.852 kilometer terug.",
-             bron=["klaassen2014", "akesson2012"]),
+             titel="Kerst in de regentijd, en een raadsel uit de zomer dat in Afrika nog groter blijkt",
+             tekst="De stip staat zo ver van Strijen als hij het hele jaar komt: in het zuidoosten van "
+                   "Afrika, hemelsbreed bijna 8.000 kilometer van de stal. Daar is het hoogzomer en "
+                   "regentijd. Malawi ligt een uur voor op Nederland, en met kerst komt de zon er rond "
+                   "kwart over vijf op: kwart over vier bij ons.\n\n"
+                   "Weet je nog, de schemerklimmers uit juli? Gierzwaluwen die bij zonsondergang en "
+                   "zonsopkomst recht omhoog de lucht in gaan. Dat doen ze niet alleen boven Strijen. "
+                   "Bij hun grote neef, de Alpengierzwaluw, is een heel jaar bijgehouden wanneer ze "
+                   "klimmen, en daaruit blijkt dat de winter in Afrika juist het klimseizoen is.",
+             weetje="Onderzoekers gaven 34 Alpengierzwaluwen uit vier verschillende populaties een "
+                    "meetkastje mee dat het hele jaar bijhoudt hoe hoog ze vliegen en hoe hard ze met hun"
+                    " vleugels slaan. De schemerklim zagen ze het hele jaar door, geregeld tot enkele "
+                    "honderden meters hoog. Maar niet overal even vaak. In het Afrikaanse winterverblijf "
+                    "klommen de vogels twee keer zo vaak als in de rest van het jaar, en ook het hoogst. "
+                    "Op de trek zat het ertussenin; broedende vogels klommen het minst. De ochtendklim "
+                    "kwam twee keer zo vaak voor als de avondklim, vooral als het weer een etmaal lang "
+                    "stabiel bleef.\n\n"
+                    "Voor de navigatietheorie uit juli is dat een tegenvaller. De onderzoekers vonden "
+                    "geen overtuigend bewijs dat de klim nodig is om kompas en herkenningspunten bij te "
+                    "stellen. Wel zagen ze dat de vogels in de schemering sowieso drukker vliegen, ook "
+                    "gewoon horizontaal. Hun eigen idee: de klim is misschien vooral iets sociaals, iets "
+                    "wat de leden van een groep samen doen. Dat past bij de groepjes die Zweedse "
+                    "onderzoekers bij de avondklim van gewone gierzwaluwen zagen.\n\n"
+                    "Met het maanlicht, dat 's nachts mede bepaalt hoe hoog gierzwaluwen vliegen, heeft "
+                    "de klim weinig te maken. In 2023 legden onderzoekers loggergegevens van gewone, vale"
+                    " en Alpengierzwaluwen naast elkaar: de reactie op maanlicht en de schemerklim hingen"
+                    " maar zwak samen. Twee aparte gewoontes dus, en van geen van beide weten we precies "
+                    "waarom.\n\n"
+                    "Mocht je met kerst om kwart over vier wakker liggen: dan komt boven Malawi de zon "
+                    "op, en gaan daar misschien net een paar gierzwaluwen de lucht in.",
+             bron=["meier2018", "nilsson2019", "dokter2013", "hufkens2023"]),
     53: dict(regio="zo-afrika", live=AFRIKA,
              titel="Het jaar rond: vier datums, en een Italiaan die ruim tweehonderd jaar geleden al gierzwaluwen bestudeerde",
              tekst="Het vuurwerk van oud en nieuw missen ze, bijna 8.000 kilometer verderop. Voor in "
@@ -1322,26 +1328,42 @@ EDITIES = {
 EERSTE = dict(
     titel="Welkom bij Pete's Gierpost: kerst op 8.000 kilometer van de stal",
     tekst="Vanaf vandaag krijg je elke zondag om negen uur bericht over waar je gierzwaluwen "
-          "ongeveer zitten. Nu, met kerst, zijn ze verder van Strijen dan op enig ander moment van "
-          "het jaar: rond Malawi en Mozambique, hemelsbreed zo'n 7.900 kilometer van de stal. Daar is "
-          "het zomer en regentijd, en voor een vogel die van vliegende insecten leeft is dat precies "
-          "goed: na een bui zit de lucht vol eten.\n\n"
-          "Elke week schuift de stip op het kaartje een stukje op, met het weer van die plek, een "
-          "foto, een weetje en een tip voor thuis. Voor in de agenda, de gemiddelden van de "
-          "Nederlandse vogels die een logger droegen: rond 23 februari terug in het Congobekken, rond "
-          "8 april vertrek naar het noorden, rond 8 mei boven Strijen en rond 23 juli weer weg.",
-    weetje="Een gierzwaluw die met kerst boven Malawi vliegt, is daar niet ergens gaan zitten. "
-           "Zweedse onderzoekers gaven gierzwaluwen een minuscule logger mee die niet alleen licht "
-           "meet, maar ook beweging. In de tien maanden tussen vertrek uit het broedgebied en "
-           "terugkeer bleken ze meer dan 99 procent van de tijd in de lucht te zijn. Sommige vogels "
-           "zijn in die tien maanden geen enkele keer geland; de meeste zaten heel af en toe even "
-           "stil. Eten, drinken, slapen: alles gaat vliegend. Een slaapplek van gierzwaluwen is in "
-           "Afrika ten zuiden van de Sahara dan ook nog nooit gevonden.\n\n"
-           "En voor jouw kasten: Nederlandse nestkastcamera's lieten over 376 broedsels zien dat de "
-           "eerste ouder rond 3 mei terug is, het eerste ei rond 19 mei valt, het eerste jong rond "
-           "10 juni uit het ei komt en de laatste jongen rond 22 juli uitvliegen. De jonkies die "
-           "afgelopen juni in jouw kast zaten, zaten dus netjes op schema.",
-    bron=["hedenstrom2016", "camera", "klaassen2014"],
+          "ongeveer zitten. Nu, met kerst, zijn ze verder van Strijen dan op enig ander moment "
+          "van het jaar: rond Malawi en Mozambique, hemelsbreed bijna 8.000 kilometer van de "
+          "stal. Daar is het zomer en regentijd, en voor een vogel die van vliegende insecten "
+          "leeft is dat precies goed.\n\n"
+          "Elke week schuift de stip op het kaartje een stukje op, met het weer van die plek, "
+          "een foto, een weetje en een tip voor thuis. Voor in de agenda, de gemiddelden van de"
+          " Nederlandse vogels die een logger droegen: rond 23 februari terug in het "
+          "Congobekken, rond 8 april vertrek naar het noorden, rond 8 mei boven Strijen en rond"
+          " 23 juli weer weg.",
+    weetje="Hoe weten we dat ze nu juist daar zitten? Van gierzwaluwen uit Nederlandse kolonies "
+           "die een lichtmetertje meedroegen. In 2020 werden de gegevens van vijftien van die "
+           "vogels, uit twee kolonies, voor een masterscriptie aan de universiteit van Lund "
+           "opnieuw doorgerekend, met twee verschillende methodes. Beide kwamen uit op dezelfde "
+           "route, hetzelfde tijdschema en dezelfde vaste pleisterplaatsen. Elke vogel gebruikte"
+           " in de winter meerdere gebieden, maar drie sprongen eruit: het Congobekken, de kust "
+           "van het noordoosten van Mozambique en de omgeving van het Malawimeer.\n\n"
+           "De routes werden ook naast satellietbeelden gelegd die om de zestien dagen laten "
+           "zien hoe groen het landschap is. De gierzwaluwen volgden grotendeels het groen, en "
+           "daarmee het seizoen ter plekke. Toch leken ze ook een ingebouwd schema en vaste "
+           "winteradressen te hebben. Een beetje plannen, een beetje improviseren.\n\n"
+           "En dan de kerstnacht: die viel dit jaar vrijwel samen met volle maan, en dat maakt "
+           "voor een gierzwaluw uit. In 2023 legden onderzoekers de gegevens van loggers op "
+           "gewone, vale en Alpengierzwaluwen naast de hoeveelheid maanlicht. Bij de gewone en "
+           "de vale gierzwaluw gold: hoe feller de maan, hoe hoger ze vlogen. Bij de "
+           "Alpengierzwaluw zagen ze dat niet. Hun vermoeden: insecten reageren op licht en "
+           "verdelen zich anders over de hoogte, en de gierzwaluwen gaan mee.\n\n"
+           "Hoe ver dat kan gaan, bleek bij de zwarte gierzwaluw, een verre Amerikaanse verwant."
+           " Rond volle maan klommen die vogels 's nachts geregeld naar gemiddeld 2.000 meter, "
+           "soms meer dan 4.000. Toen er een maansverduistering kwam, daalden ze allemaal "
+           "tegelijk: duidelijker bewijs dat het om het maanlicht draait, krijg je niet. Omdat "
+           "ze in maanlichtnachten ook drukker vlogen, denken de onderzoekers dat ze daarboven "
+           "op jacht waren, al kan het ook zijn dat ze zo vijanden ontliepen.\n\n"
+           "Terwijl jij in de kerstnacht sliep, vlogen jouw gierzwaluwen boven Malawi dus "
+           "misschien een flink stuk hoger dan in een donkere nacht. Wie weet zaten de jongen "
+           "uit jouw kast van afgelopen juni er ook tussen.",
+    bron=["chen2020", "hufkens2023", "hedenstrom2022", "klaassen2014"],
 )
 
 assert sorted(EDITIES) == list(range(1, 54)), "er moet voor elke ISO-week (1-53) een editie zijn"
