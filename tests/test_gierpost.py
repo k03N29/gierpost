@@ -86,6 +86,11 @@ with mock.patch.object(weer, "haal", return_value=NEPWEER):
 # 3. Datums
 check(kalender.laatste_zondag(date(2026, 12, 9)) == date(2026, 12, 6), "laatste zondag")
 check(kalender.laatste_zondag(date(2026, 12, 27)) == date(2026, 12, 27), "zondag zelf")
+check("eerste ei (19 mei)" in kalender.aftellen(date(2027, 5, 9)), "aftellen: eerste ei")
+check("Over ongeveer 18 dagen komt" in kalender.aftellen(date(2027, 5, 23)), "aftellen: eerste jong")
+check("laatste jongen" in kalender.aftellen(date(2027, 6, 13)), "aftellen: uitvliegen")
+check("Morgen" in kalender.aftellen(date(2027, 7, 21)), "aftellen: morgen")
+check("tot ze gemiddeld boven Strijen" in kalender.aftellen(date(2027, 1, 3)), "aftellen: winter")
 check(kalender.nummer(date(2026, 12, 27)) == 1, "nummer 1")
 check(kalender.nummer(date(2027, 1, 3)) == 2, "nummer 2")
 check(kalender.iso_week(date(2027, 1, 3)) == 53, "week 53 bestaat in 2026")

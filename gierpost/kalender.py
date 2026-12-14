@@ -10,6 +10,13 @@ VERZENDUUR = 9                      # zondag 09:00 Nederlandse tijd
 AANKOMST = (5, 8)                   # 8 mei
 VERTREK = (7, 23)                   # 23 juli
 
+# Medianen uit de Nederlandse kastcamera's, 376 broedsels 2003-2012 (bron "camera")
+MIJLPALEN = [
+    ((5, 19), "ligt er in een gemiddelde kast het eerste ei"),
+    ((6, 10), "komt in een gemiddelde kast het eerste jong uit"),
+    ((7, 22), "vliegen in een gemiddelde kast de laatste jongen uit"),
+]
+
 MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli",
            "augustus", "september", "oktober", "november", "december"]
 
@@ -42,8 +49,12 @@ def mooie_datum(d: date) -> str:
     return f"{d.day} {MAANDEN[d.month - 1]}"
 
 
+def _over(dagen: int) -> str:
+    return {0: "Vandaag", 1: "Morgen"}.get(dagen, f"Over ongeveer {dagen} dagen")
+
+
 def aftellen(zondag: date) -> str:
-    """Eén zin over hoe lang het nog duurt tot ze komen of gaan."""
+    """Eén of twee zinnen over hoe lang het nog duurt tot ze komen, broeden of gaan."""
     jaar = zondag.year
     aankomst = date(jaar, *AANKOMST)
     vertrek = date(jaar, *VERTREK)
@@ -52,7 +63,15 @@ def aftellen(zondag: date) -> str:
         al = (zondag - aankomst).days
         if nog <= 0:
             return "Rond deze tijd vertrekken ze gemiddeld. Kijk vanavond nog even omhoog."
-        return (f"Ze zijn gemiddeld {al} dagen terug. Nog ongeveer {nog} dagen tot "
+        terug = {0: "Gemiddeld komen ze vandaag aan.",
+                 1: "Ze zijn gemiddeld sinds gisteren terug."}.get(
+                     al, f"Ze zijn gemiddeld {al} dagen terug.")
+        for (maand, dag), wat in MIJLPALEN:
+            mijlpaal = date(jaar, maand, dag)
+            if mijlpaal >= zondag:
+                dagen = (mijlpaal - zondag).days
+                return f"{terug} {_over(dagen)} {wat} ({mooie_datum(mijlpaal)})."
+        return (f"{terug} Nog ongeveer {nog} dagen tot "
                 f"het gemiddelde vertrek (23 juli).")
     doel = aankomst if zondag < aankomst else date(jaar + 1, *AANKOMST)
     dagen = (doel - zondag).days
