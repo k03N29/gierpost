@@ -27,6 +27,12 @@ def iso_week(zondag: date) -> int:
     return zondag.isocalendar().week
 
 
+def editie_week(zondag: date) -> int:
+    """De zondagmail gaat over de week die erop volgt: ISO-week van de maandag erna.
+    (Zo valt 'Welkom thuis' op de zondag na 8 mei, niet een week later.)"""
+    return iso_week(zondag + timedelta(days=1))
+
+
 def nummer(zondag: date) -> int:
     """Editienummer; 0 of lager betekent: vóór de start (proefnummer)."""
     return (zondag - START).days // 7 + 1

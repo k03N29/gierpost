@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 API = "https://api.open-meteo.com/v1/forecast"
 VELDEN = ("precipitation_sum,temperature_2m_max,temperature_2m_min,"
-          "wind_speed_10m_max,wind_direction_10m_dominant,sunset")
+          "wind_speed_10m_max,wind_direction_10m_dominant,sunset,sunshine_duration,weather_code")
 
 WINDNAMEN = ["noorden", "noordoosten", "oosten", "zuidoosten",
              "zuiden", "zuidwesten", "westen", "noordwesten"]
@@ -48,6 +48,8 @@ def _ordenen(data):
         "wind_snelheid": kol("wind_speed_10m_max", i, i + 3),
         "wind_richting": kol("wind_direction_10m_dominant", i, i + 3),
         "zonsondergang": (d["sunset"][i] or "")[11:16],
+        "zon": [x / 3600 for x in kol("sunshine_duration", i, i + 7)],
+        "onweer": sum(1 for x in kol("weather_code", i, i + 7) if x >= 95),
     }
 
 
@@ -61,18 +63,55 @@ def windnaam(graden: float) -> str:
     return WINDNAMEN[int(((graden + 22.5) % 360) // 45)]
 
 
-def blok_regen(w, regio_naam):
+def _bereik(t):
+    return (f"rond de {min(t):.0f}" if round(min(t)) == round(max(t))
+            else f"{min(t):.0f} tot {max(t):.0f}")
+
+
+def _zon(w):
+    z = w.get("zon") or []
+    return sum(z) / len(z) if z else None
+
+
+def blok_regen(w, regio_naam, plekken=(), thuis=None):
+    """Een paar regels over het weer waar ze zitten. plekken: [(naam, land, weer)] in de buurt."""
     if not w:
-        return None
-    v, k = w["regen_vorige"], w["regen_komend"]
-    if v >= 25:
-        duiding = "Nat dus, en dat is goed nieuws: na een bui vliegen er massaal insecten uit."
-    elif v >= 5:
-        duiding = "Wisselvallig. Er valt wat te halen."
+        return []
+    regels = []
+    zon = _zon(w)
+    if w.get("tmax"):
+        zin = f"Rond {regio_naam}: overdag {_bereik(w['tmax'])} °C"
+        zin += f", gemiddeld {zon:.0f} uur zon per dag." if zon is not None else "."
+        regels.append(zin)
+    v, k, onweer = w["regen_vorige"], w["regen_komend"], w.get("onweer", 0)
+    zin = f"Afgelopen week {v:.0f} mm regen, voor de komende week {k:.0f} mm verwacht"
+    zin += f", met op {onweer} {'dag' if onweer == 1 else 'dagen'} onweer. " if onweer else ". "
+    if max(v, k) >= 25:
+        zin += "Nat dus, en dat is goed nieuws: na een bui komen er massaal insecten van de grond en uit het water."
+    elif max(v, k) >= 5:
+        zin += "Wisselvallig. Er valt wat te halen."
     else:
-        duiding = "Droog daar. Dan zitten ze waarschijnlijk een eind verderop, waar de buien wel vallen."
-    return (f"Regenmeter {regio_naam}: de afgelopen week {v:.0f} mm, "
-            f"voor de komende week verwacht {k:.0f} mm. {duiding}")
+        zin += "Droog. Dan zitten ze waarschijnlijk een eind verderop, waar de buien wel vallen."
+    if onweer:
+        zin += " En onweer is extra goed: de opstijgende lucht tilt insecten hoog de lucht in, waar gierzwaluwen jagen."
+    regels.append(zin)
+    metdata = [(naam, land, pw) for naam, land, pw in plekken if pw]
+    if metdata:
+        naam, land, pw = max(metdata, key=lambda x: x[2]["regen_komend"])
+        if pw["regen_komend"] >= 10:
+            regels.append(f"Het natst wordt het de komende week rond {naam} ({land}): "
+                          f"{pw['regen_komend']:.0f} mm. Daar is waarschijnlijk het meest te halen.")
+        elif all(x[2]["regen_komend"] < 5 for x in metdata):
+            regels.append("Ook verder in de buurt valt weinig regen. Dan trekken ze vaak verder, "
+                          "achter de buien aan.")
+    if thuis and thuis.get("tmax"):
+        tz = _zon(thuis)
+        zin = f"Ter vergelijking, Strijen: overdag {_bereik(thuis['tmax'])} °C"
+        zin += f" en {tz:.0f} uur zon per dag." if tz is not None else "."
+        if sum(thuis["tmax"]) / len(thuis["tmax"]) < 10:
+            zin += " Ze zitten daar zo gek nog niet."
+        regels.append(zin)
+    return regels
 
 
 def blok_wind(w, regio_naam, koers: float, koers_naam: str):
@@ -88,9 +127,15 @@ def blok_wind(w, regio_naam, koers: float, koers_naam: str):
         soort = "tegenwind. Dan wordt het afwachten of tegen de wind in buffelen"
     else:
         soort = "zijwind. Niet ideaal, niet rampzalig"
-    return (f"Wind boven {regio_naam} de komende dagen: uit het {windnaam(van)}, "
-            f"tot {max(snel):.0f} km/u. Voor een gierzwaluw op weg naar het {koers_naam} "
-            f"is dat {soort}.")
+    zin = (f"Wind boven {regio_naam} de komende dagen: uit het {windnaam(van)}, "
+           f"tot {max(snel):.0f} km/u. Voor een gierzwaluw op weg naar het {koers_naam} "
+           f"is dat {soort}.")
+    if w.get("tmax"):
+        zon = _zon(w)
+        zin += (f" Verder overdag {_bereik(w['tmax'])} °C"
+                + (f", {zon:.0f} uur zon per dag" if zon is not None else "")
+                + f" en {w['regen_komend']:.0f} mm regen in de komende week.")
+    return zin
 
 
 def blok_strijen(w):
@@ -98,9 +143,10 @@ def blok_strijen(w):
         return None
     t, r = w["tmax"], w["regen_komend"]
     koudnat = sum(1 for tm, rr in zip(t, w["regen_dagen"]) if tm < 15 and rr >= 2)
-    bereik = (f"rond de {min(t):.0f}" if round(min(t)) == round(max(t))
-              else f"{min(t):.0f} tot {max(t):.0f}")
-    zin = f"Komende week in Strijen: overdag {bereik} °C en in totaal {r:.0f} mm regen."
+    zon = _zon(w)
+    zin = (f"Komende week in Strijen: overdag {_bereik(t)} °C"
+           + (f", gemiddeld {zon:.0f} uur zon per dag" if zon is not None else "")
+           + f" en in totaal {r:.0f} mm regen.")
     if koudnat >= 2:
         zin += (" Dat wordt sappelen: bij koud en nat weer vliegen er weinig insecten, en "
                 "dan halen de ouders hun eten soms van heel ver.")

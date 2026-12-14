@@ -173,6 +173,13 @@ EDITIES = {
                     "twee uur. De vogels grijpen elkaar vast tot er één het opgeeft.",
              bron=["gevecht"]),
     21: dict(regio="strijen", live=THUIS_LOKKER,
+             titel="Eieren",
+             tekst="In de bezette kasten vallen de eerste eieren. Twee of drie, meer niet. "
+                   "Gierzwaluwen gaan voor kwaliteit.",
+             weetje="Eieren worden gelegd van begin mei tot begin juli, met een piek in de tweede "
+                    "helft van mei en de eerste helft van juni. Er is één legsel per jaar.",
+             bron=["bergeijk"]),
+    22: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Lokker aan",
              tekst="Het lokkerseizoen is begonnen. Er vliegen nu ook vogels rond die nog geen "
                    "plek hebben, en voor die vogels helpt een beetje reclame.",
@@ -180,13 +187,6 @@ EDITIES = {
                     "tot 13 uur en 's avonds van 18 uur tot zonsondergang, van eind mei tot eind "
                     "juli. Zodra een kast bezet is, stop je.",
              bron=["fiche"]),
-    22: dict(regio="strijen", live=THUIS_LOKKER,
-             titel="Eieren",
-             tekst="In de bezette kasten vallen de eerste eieren. Twee of drie, meer niet. "
-                   "Gierzwaluwen gaan voor kwaliteit.",
-             weetje="Eieren worden gelegd van begin mei tot begin juli, met een piek in de tweede "
-                    "helft van mei en de eerste helft van juni. Er is één legsel per jaar.",
-             bron=["bergeijk"]),
     23: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Drie weken broeden",
              tekst="Er wordt gebroed. Saai voor de camera, cruciaal voor de vogel.",
@@ -194,19 +194,19 @@ EDITIES = {
                     "zijn paar precies 21 dagen.",
              bron=["fiche", "fitis2018"]),
     24: dict(regio="strijen", live=THUIS_LOKKER,
-             titel="Volhouden loont",
-             tekst="Hangt er een kast nog leeg terwijl de lokker al weken speelt? Dat is normaal. "
-                   "Gierzwaluwen kiezen langzaam en onthouden goed.",
-             weetje="In Fitis beschreef een liefhebber hoe het afspelen van gierzwaluwgeluiden na "
-                    "lang proberen eindelijk een broedpaar opleverde.",
-             bron=["fitis2023"]),
-    25: dict(regio="strijen", live=THUIS_LOKKER,
              titel="Week één: blind en kaal",
              tekst="In de eerste kasten zijn de jongen uit het ei. De eerste week zijn ze blind en "
                    "kaal, en ze groeien hard.",
              weetje="Een nestkastdagboek telde de eerste drie dagen 15 tot 20 voerbeurten per dag. "
                     "Na vijf dagen waren de jongen al zo'n zes centimeter lang.",
              bron=["fitis2018"]),
+    25: dict(regio="strijen", live=THUIS_LOKKER,
+             titel="Volhouden loont",
+             tekst="Hangt er een kast nog leeg terwijl de lokker al weken speelt? Dat is normaal. "
+                   "Gierzwaluwen kiezen langzaam en onthouden goed.",
+             weetje="In Fitis beschreef een liefhebber hoe het afspelen van gierzwaluwgeluiden na "
+                    "lang proberen eindelijk een broedpaar opleverde.",
+             bron=["fitis2023"]),
     26: dict(regio="strijen", live=THUIS_LOKKER,
              titel="De voedselbal",
              tekst="Een gierzwaluw komt niet voor één vliegje terug naar het nest. Hij komt pas "
@@ -384,13 +384,44 @@ EDITIES = {
                     "verwarren is met de Kaapse gierzwaluw (Apus barbatus).",
              bron=["klaassen2014"]),
     50: dict(regio="zo-afrika", live=AFRIKA,
-             titel="Daglengte is breedtegraad",
-             tekst="Hoe haal je een route uit een lichtmetertje? Met hetzelfde trucje als oude "
-                   "zeevaarders.",
-             weetje="Uit de lengte van de dag volgt de breedtegraad, uit het tijdstip van het "
-                    "middaguur de lengtegraad. Precies is het niet: de posities van de "
-                    "Nederlandse loggers kunnen enkele honderden kilometers ernaast zitten.",
-             bron=["klaassen2014"]),
+             titel="Navigeren zonder gps: hoe een lichtmetertje van 0,7 gram hun route verraadde",
+             tekst="Dat we zo zeker weten dat je gierzwaluwen nu rond Malawi zitten, is nog niet "
+                   "zo lang zo. Van de bijna 23.000 gierzwaluwen die tussen 1911 en 2011 in "
+                   "Nederland een ring kregen, werden er maar vier ooit teruggemeld ten zuiden van de "
+                   "Sahara: één in de Centraal-Afrikaanse Republiek, één in Congo en twee in Malawi. "
+                   "Waar ze de winter doorbrachten, was grotendeels giswerk.\n\n"
+                   "En dat is meer dan nieuwsgierigheid. In Engeland nam het aantal gierzwaluwen "
+                   "tussen 1994 en 2011 met 39 procent af, in Denemarken sinds 1980 met een derde. "
+                   "Meestal krijgt het verdwijnen van nestplekken de schuld, maar wie wil weten of het "
+                   "ook onderweg of in Afrika misgaat, moet eerst weten waar ze dan zitten. Daarom "
+                   "kregen in 2010 twaalf gierzwaluwen uit Groesbeek, Noordhorn en Noordwijk een "
+                   "rugzakje mee. Een jaar later werden er negen teruggevangen.",
+             weetje="Dat rugzakje is een geolocator: 0,7 gram, op een vogel van ongeveer 40 gram, "
+                    "vastgemaakt met een harnasje van dun polyesterdraad. Er zit geen gps in en geen "
+                    "zender, alleen een lichtsensor, een klok en geheugen. Een jaar lang houdt hij bij "
+                    "hoe licht het is. Uit die lichtcurve lees je per dag af wanneer de zon opkwam en "
+                    "onderging, en daaruit volgt de plek.\n\n"
+                    "De lengte van de dag geeft de breedtegraad. Op 21 december duurt de dag in "
+                    "Strijen 7 uur en 47 minuten, rond Malawi bijna 13 uur. Het tijdstip van het "
+                    "midden van de dag geeft de lengtegraad: valt het middaguur een uur eerder dan in "
+                    "Greenwich, dan zit je 15 graden oostelijker. Zo bepaalden zeevaarders vroeger ook "
+                    "hun positie, en ook zij liepen vast op de lengtegraad: dat lukte pas goed toen er "
+                    "in de achttiende eeuw klokken kwamen die op zee gelijk bleven lopen.\n\n"
+                    "Elke minuut telt. Rond Malawi scheelt een minuut fout in het middaguur zo'n 27 "
+                    "kilometer, een minuut fout in de daglengte bijna 30. Een wolk voor de zon maakt de "
+                    "dag schijnbaar korter, dus zit een positie er al snel een paar honderd kilometer "
+                    "naast. En rond 21 maart en 23 september valt de breedtegraad helemaal niet te "
+                    "berekenen: dan duurt de dag overal op aarde ongeveer even lang. Juist dan zitten "
+                    "ze in het Congobekken, vlak bij de evenaar, waar de dag het hele jaar rond de "
+                    "twaalf uur duurt. Lastiger kun je het een onderzoeker niet maken.\n\n"
+                    "En hoe weet de gierzwaluw zelf waar hij is? Dat weet niemand precies. Vogels "
+                    "gebruiken de zon, de sterren en het aardmagnetisch veld als kompas. Met de "
+                    "weerradar ontdekten Nederlandse onderzoekers dat gierzwaluwen niet alleen bij "
+                    "zonsondergang maar ook bij zonsopkomst tot zo'n 2,5 kilometer hoog klimmen. Hun "
+                    "vermoeden: daarboven peilen ze hoe de lucht in elkaar zit en zien ze verre "
+                    "herkenningspunten en het weer aan de horizon. Een ochtend- en avondcontrole van "
+                    "de navigatie, zeg maar.",
+             bron=["klaassen2014", "akesson2012", "dokter2013"]),
     51: dict(regio="zo-afrika", live=AFRIKA,
              titel="Waarom geen live stip?",
              tekst="Eerlijk is eerlijk: niemand weet waar jouw gierzwaluwen nu precies zitten. "
@@ -401,23 +432,33 @@ EDITIES = {
                     "teruggevangen, kun je de route uitlezen.",
              bron=["uct"]),
     52: dict(regio="zo-afrika", live=AFRIKA,
-             titel="Een jaar rond",
-             tekst="Ze zitten weer waar ze vorig jaar met kerst ook zaten: in het zuidoosten van "
-                   "Afrika, rond Malawi en Mozambique. Zo ver weg komen ze het hele jaar niet "
-                   "meer.",
-             weetje="Hemelsbreed is het van Strijen naar Malawi bijna 8.000 kilometer. Via "
-                    "Spanje, Niger en Congo is de route flink langer.",
-             bron=[],
-             eerste=dict(
-                 titel="Welkom bij Pete's Gierpost",
-                 tekst="Vanaf vandaag krijg je elke zondagochtend bericht over waar je "
-                       "gierzwaluwen nu ongeveer zitten. Met kerst zijn ze zo ver van Strijen "
-                       "als ze het hele jaar komen: rond Malawi en Mozambique. Elke week schuift "
-                       "de stip op het kaartje mee, met het weer van die plek erbij. In mei is "
-                       "het rondje boven jouw stal weer rond, en dan gaat de krant gewoon door.")),
+             titel="Kerst in de regentijd: waarom je gierzwaluwen nu juist rond Malawi zitten",
+             tekst="De stip staat zo ver van Strijen als hij het hele jaar komt: in het zuidoosten "
+                   "van Afrika, bijna 8.000 kilometer hemelsbreed van de stal. Dat is opvallend, "
+                   "want in september waren ze al in het Congobekken, het grote regenwoud rond de "
+                   "evenaar. Waarom daar niet gewoon blijven?\n\n"
+                   "Toch deden alle Nederlandse vogels met een logger het: tussen eind oktober en "
+                   "eind februari maakten ze een uitstap naar het zuidoosten, vooral naar Malawi en "
+                   "Mozambique. En dat valt samen met de regentijd daar: in Mozambique valt de meeste "
+                   "regen van oktober tot maart.",
+             weetje="Al in 1972 schreef de Britse vogelkenner Reginald Moreau dat gierzwaluwen "
+                    "'s winters zo'n beetje overal ten zuiden van de Sahara opduiken, en dat ze steeds "
+                    "weer samen met de regen komen. De loggers bevestigen dat: de Nederlandse vogels "
+                    "lijken de regen te volgen.\n\n"
+                    "De verklaring zit waarschijnlijk in het menu. Een gierzwaluw eet wat er door de "
+                    "lucht zweeft, en na een flinke bui zit de lucht vol: vliegende mieren en "
+                    "termieten komen massaal uit de grond, muggen uit het water, en de opstijgende "
+                    "lucht van een onweersbui tilt dat de hoogte in, precies waar een gierzwaluw "
+                    "jaagt.\n\n"
+                    "Ook de omweg op de trek past in dat plaatje. Nederlandse en Zweedse "
+                    "gierzwaluwen nemen niet de kortste weg naar het Congobekken, maar maken in najaar "
+                    "en voorjaar een bocht door tropisch West-Afrika. Gemiddeld vlogen de Nederlandse "
+                    "vogels in het najaar 8.914 kilometer van de kast naar het Congobekken, en in het "
+                    "voorjaar 8.852 kilometer terug.",
+             bron=["klaassen2014", "akesson2012"]),
     53: dict(regio="zo-afrika", live=AFRIKA,
              titel="Het jaar in vier datums",
-             tekst="Het vuurwerk van oud en nieuw hebben ze gemist, bijna 8.000 kilometer "
+             tekst="Het vuurwerk van oud en nieuw missen ze, bijna 8.000 kilometer "
                    "verderop. Voor in de agenda, de gemiddelden van de Nederlandse loggervogels: "
                    "rond 23 februari terug in Congo, rond 8 april vertrek naar het noorden, rond "
                    "8 mei boven Strijen en rond 23 juli weer weg.",
@@ -425,5 +466,31 @@ EDITIES = {
                     "week naast zitten. Dat is geen fout, dat is biologie.",
              bron=["klaassen2014"]),
 }
+
+# De allereerste editie (zondag 27 december 2026) krijgt deze tekst, wat de week ook is.
+EERSTE = dict(
+    titel="Welkom bij Pete's Gierpost: kerst op 8.000 kilometer van de stal",
+    tekst="Vanaf vandaag krijg je elke zondag om negen uur bericht over waar je gierzwaluwen "
+          "ongeveer zitten. Nu, met kerst, zijn ze verder van Strijen dan op enig ander moment van "
+          "het jaar: rond Malawi en Mozambique, hemelsbreed zo'n 7.900 kilometer van de stal. Daar is "
+          "het zomer en regentijd, en voor een vogel die van vliegende insecten leeft is dat precies "
+          "goed: na een bui zit de lucht vol eten.\n\n"
+          "Elke week schuift de stip op het kaartje een stukje op, met het weer van die plek, een "
+          "foto, een weetje en een tip voor thuis. Voor in de agenda, de gemiddelden van de "
+          "Nederlandse vogels die een logger droegen: rond 23 februari terug in het Congobekken, rond "
+          "8 april vertrek naar het noorden, rond 8 mei boven Strijen en rond 23 juli weer weg.",
+    weetje="Een gierzwaluw die met kerst boven Malawi vliegt, is daar niet ergens gaan zitten. "
+           "Zweedse onderzoekers gaven gierzwaluwen een minuscule logger mee die niet alleen licht "
+           "meet, maar ook beweging. In de tien maanden tussen vertrek uit het broedgebied en "
+           "terugkeer bleken ze meer dan 99 procent van de tijd in de lucht te zijn. Sommige vogels "
+           "zijn in die tien maanden geen enkele keer geland; de meeste zaten heel af en toe even "
+           "stil. Eten, drinken, slapen: alles gaat vliegend. Een slaapplek van gierzwaluwen is in "
+           "Afrika ten zuiden van de Sahara dan ook nog nooit gevonden.\n\n"
+           "En voor jouw kasten: Nederlandse nestkastcamera's lieten over 376 broedsels zien dat de "
+           "eerste ouder rond 3 mei terug is, het eerste ei rond 19 mei valt, het eerste jong rond "
+           "10 juni uit het ei komt en de laatste jongen rond 22 juli uitvliegen. De jonkies die "
+           "afgelopen juni in jouw kast zaten, zaten dus netjes op schema.",
+    bron=["hedenstrom2016", "camera", "klaassen2014"],
+)
 
 assert sorted(EDITIES) == list(range(1, 54)), "er moet voor elke ISO-week (1-53) een editie zijn"

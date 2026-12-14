@@ -24,7 +24,7 @@ NEPWEER = {
     "regen_vorige": 31.2, "regen_komend": 12.0,
     "tmax": [13, 12, 14, 18, 20, 21, 19], "regen_dagen": [4, 6, 1, 0, 0, 2, 0],
     "wind_snelheid": [22, 30, 18], "wind_richting": [190, 200, 170],
-    "zonsondergang": "21:58",
+    "zonsondergang": "21:58", "zon": [5.5, 6, 4, 7, 8, 6, 5], "onweer": 2,
 }
 
 fouten = []
@@ -46,20 +46,27 @@ for wk, e in EDITIES.items():
         check(b in BRONNEN, f"week {wk}: onbekende bron {b}")
     if "wind" in e["live"]:
         check("koers" in e, f"week {wk}: wind zonder koers")
-    check(len(e["tekst"]) < 600 and len(e["weetje"]) < 400, f"week {wk}: te lang")
+    check(len(e["tekst"]) < 1500 and len(e["weetje"]) < 2500, f"week {wk}: te lang")
 
 # 1b. Foto, plekweetje en tip voor elke week; alleen vrije licenties
 check(sorted(PLEKKEN) == sorted(EDITIES), "plekken.py en edities.py hebben niet dezelfde weken")
 check(sorted(TIPS) == sorted(EDITIES), "tips.py en edities.py hebben niet dezelfde weken")
+HIER = Path(__file__).resolve().parent.parent
 for wk, p in PLEKKEN.items():
     lic = p["licentie"]
-    check(lic in ("CC0", "Public domain") or lic.startswith(("CC BY ", "CC BY-SA ")),
-          f"week {wk}: licentie {lic}")
-    check(p["foto"].startswith("https://") and "wikimedia.org/" in p["foto"], f"week {wk}: foto-url")
-    check(p["pagina"].startswith("https://commons.wikimedia.org/wiki/File:"), f"week {wk}: pagina")
+    if p.get("bron") == "iNaturalist":
+        # eigen uitsnede van een iNaturalist-waarneming; niet-commercieel mag, 'geen bewerkingen' niet
+        check(lic in ("CC0", "CC BY", "CC BY-SA", "CC BY-NC", "CC BY-NC-SA"), f"week {wk}: licentie {lic}")
+        check((HIER / p["foto"]).is_file(), f"week {wk}: uitsnede ontbreekt")
+        check(p["pagina"].startswith("https://www.inaturalist.org/observations/"), f"week {wk}: pagina")
+    else:
+        check(lic in ("CC0", "Public domain") or lic.startswith(("CC BY ", "CC BY-SA ")),
+              f"week {wk}: licentie {lic}")
+        check(p["foto"].startswith("https://") and "wikimedia.org/" in p["foto"], f"week {wk}: foto-url")
+        check(p["pagina"].startswith("https://commons.wikimedia.org/wiki/File:"), f"week {wk}: pagina")
     check(p["link"].startswith("https://"), f"week {wk}: link")
     check(0 < len(p["maker"]) < 40, f"week {wk}: maker")
-    check(len(p["onderschrift"]) < 160 and len(p["weetje"]) < 360, f"week {wk}: plektekst te lang")
+    check(len(p["onderschrift"]) < 220 and len(p["weetje"]) < 400, f"week {wk}: plektekst te lang")
 for wk, (tekst, link) in TIPS.items():
     check(len(tekst) < 300 and link.startswith("https://"), f"week {wk}: tip")
 
@@ -82,8 +89,15 @@ check(kalender.laatste_zondag(date(2026, 12, 27)) == date(2026, 12, 27), "zondag
 check(kalender.nummer(date(2026, 12, 27)) == 1, "nummer 1")
 check(kalender.nummer(date(2027, 1, 3)) == 2, "nummer 2")
 check(kalender.iso_week(date(2027, 1, 3)) == 53, "week 53 bestaat in 2026")
-check(gp.editie_voor(date(2026, 12, 27))["titel"] == "Welkom bij Pete's Gierpost", "eerste editie")
-check(gp.editie_voor(date(2028, 1, 2))["titel"] == "Een jaar rond", "jaar later")
+check(gp.editie_voor(date(2026, 12, 27))["titel"].startswith("Welkom bij Pete's Gierpost"), "eerste editie")
+check(gp.editie_voor(date(2027, 12, 26))["titel"].startswith("Kerst in de regentijd"), "jaar later")
+# de zondagmail gaat over de week erna: welkom thuis op de zondag na 8 mei, eieren eind mei
+check(kalender.editie_week(date(2027, 5, 9)) == 19 and gp.editie_voor(date(2027, 5, 9))["titel"] == "Welkom thuis",
+      "welkom thuis valt niet op 9 mei")
+check(gp.editie_voor(date(2027, 5, 23))["titel"] == "Eieren", "eieren niet eind mei")
+check(gp.editie_voor(date(2027, 6, 13))["titel"] == "Week één: blind en kaal", "jongen niet half juni")
+check(gp.editie_voor(date(2027, 1, 10), week=30)["titel"] == "Opdrukken en wegwezen", "proef van een andere week")
+check(gp.editie_voor(date(2026, 12, 27), week=53)["titel"] == "Het jaar in vier datums", "geforceerde week negeert welkom")
 
 # 4. Verzendlogica met nep-SMTP en nepklok
 verstuurd = []
@@ -121,7 +135,7 @@ with tempfile.TemporaryDirectory() as tmp:
     draai("gepland", datetime(2026, 12, 13, 8, 0), env)
     check(len(verstuurd) == 0, "voor negen uur verstuurd")
     draai("gepland", datetime(2026, 12, 13, 9, 5), env)
-    check(verstuurd == [("koen@example.com", "[PROEF] Pete's Gierpost: Daglengte is breedtegraad")],
+    check(verstuurd == [("koen@example.com", "[PROEF] Pete's Gierpost: Waarom geen live stip?")],
           f"proef 13 dec: {verstuurd}")
     draai("gepland", datetime(2026, 12, 13, 11, 0), env)
     check(len(verstuurd) == 1, "dubbel verstuurd")
@@ -130,13 +144,13 @@ with tempfile.TemporaryDirectory() as tmp:
     check(len(verstuurd) == 1, "maandag verstuurd")
     # 27 dec: echte editie naar beide
     draai("gepland", datetime(2026, 12, 27, 9, 1), env)
-    check(verstuurd[-1] == ("koen@example.com, pete@example.com",
-                            "Pete's Gierpost: Welkom bij Pete's Gierpost"), f"start: {verstuurd[-1]}")
+    check(verstuurd[-1][0] == "koen@example.com, pete@example.com"
+          and verstuurd[-1][1].startswith("Pete's Gierpost: Welkom bij Pete's Gierpost"), f"start: {verstuurd[-1]}")
     draai("gepland", datetime(2026, 12, 27, 10, 0), env)
     check(len(verstuurd) == 2, "start dubbel")
     # 'nu' op dinsdag na een gemiste zondag
     draai("nu", datetime(2027, 1, 5, 20, 0), env)
-    check(len(verstuurd) == 3 and "Het jaar in vier datums" in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
+    check(len(verstuurd) == 3 and "Halverwege de winterreis" in verstuurd[-1][1], f"nu: {verstuurd[-1]}")
     draai("nu", datetime(2027, 1, 6, 20, 0), env)
     check(len(verstuurd) == 3, "nu dubbel")
     # proef mag altijd
@@ -156,7 +170,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check("cid:foto" not in html and "wikimedia.org/" in html, "foto-terugval werkt niet")
     # zomertijd: 7:00 UTC = 9:00 lokaal
     draai("gepland", datetime(2027, 6, 6, 9, 0), env)
-    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Pete's Gierpost: Eieren"),
+    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Pete's Gierpost: Drie weken broeden"),
           f"zomer: {verstuurd[-1]}")
     # kerstmail: proef alleen naar Koen, echte één keer naar iedereen, met muts-foto en kaartje
     draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)

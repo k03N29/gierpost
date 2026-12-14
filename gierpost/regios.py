@@ -19,6 +19,22 @@ REGIOS = {
     "liberia": {"naam": "Liberia", "lat": 6.5, "lon": -9.5},
 }
 
+# Plaatsen in de buurt, voor 'waar valt deze week de meeste regen' (= waar is het eten).
+IN_DE_BUURT = {
+    "zo-afrika": [("Lilongwe", "Malawi", -13.96, 33.79), ("Blantyre", "Malawi", -15.79, 35.01),
+                  ("Tete", "Mozambique", -16.16, 33.59), ("Lichinga", "Mozambique", -13.31, 35.24),
+                  ("Nampula", "Mozambique", -15.12, 39.27)],
+    "congo": [("Mbandaka", "DR Congo", 0.05, 18.26), ("Kisangani", "DR Congo", 0.52, 25.19),
+              ("Kananga", "DR Congo", -5.90, 22.42), ("Kinshasa", "DR Congo", -4.32, 15.31),
+              ("Ouesso", "Congo-Brazzaville", 1.61, 16.05)],
+    "liberia": [("Monrovia", "Liberia", 6.30, -10.80), ("Gbarnga", "Liberia", 7.00, -9.47),
+                ("Zwedru", "Liberia", 6.07, -8.13), ("Freetown", "Sierra Leone", 8.48, -13.23),
+                ("Man", "Ivoorkust", 7.41, -7.55)],
+    "sahel": [("Niamey", "Niger", 13.51, 2.11), ("Maradi", "Niger", 13.50, 7.10),
+              ("Ouagadougou", "Burkina Faso", 12.37, -1.52), ("Sokoto", "Nigeria", 13.06, 5.24),
+              ("Gao", "Mali", 16.27, -0.04)],
+}
+
 # (lat, lon)-punten van de gemiddelde route, naar de beschrijving in Klaassen e.a. 2014
 ROUTE_HERFST = [
     (51.74, 4.55), (46.5, 2.0), (40.0, -3.7), (35.0, -3.5), (28.0, -4.0),

@@ -1,9 +1,11 @@
 """Per week een foto van ongeveer waar de gierzwaluwen nu zitten, met een weetje over die plek.
 
-Alle foto's komen van Wikimedia Commons, onder een vrije licentie (CC0, publiek domein, CC BY of
-CC BY-SA). Die licenties vragen om naamsvermelding: maker, licentie en een link naar de
-bestandspagina staan daarom onder elke foto. De foto wordt bij het versturen opgehaald en in de
-mail gezet; lukt dat niet, dan linkt de mail naar de foto op Wikimedia.
+De meeste foto's komen van Wikimedia Commons, onder een vrije licentie (CC0, publiek domein, CC BY
+of CC BY-SA); die worden bij het versturen opgehaald. Waar dat kan is het een foto van een
+gierzwaluw zelf, op die plek: die komen van iNaturalist (waarneming door kenners op soort
+gecontroleerd), meestal onder CC BY-NC (niet-commercieel, dat zijn wij). Die staan als uitsnede in
+beeld/plekken/ (bron="iNaturalist", uitsnede=True). Maker, licentie en een link naar de bron staan
+onder elke foto.
 """
 
 PLEKKEN = {
@@ -351,12 +353,12 @@ PLEKKEN = {
         weetje="Amboseli ligt vlak bij de grens met Tanzania, aan de voet van de Kilimanjaro: met 5.895 meter de hoogste berg van Afrika. In het park zijn zo'n 400 vogelsoorten gezien.",
         link="https://en.wikipedia.org/wiki/Amboseli_National_Park"),
     50: dict(
-        foto="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Nyika_grassland.jpg/960px-Nyika_grassland.jpg",
-        pagina="https://commons.wikimedia.org/wiki/File:Nyika_grassland.jpg",
-        maker="Thomas Wagner", licentie="CC BY-SA 3.0",
-        onderschrift="Berggrasland op het Nyika-plateau, Noord-Malawi.",
-        weetje="Nyika is met 3.200 vierkante kilometer het grootste nationaal park van Malawi. Het grasland op het plateau is begroeiing die je alleen op hoge Afrikaanse bergen vindt.",
-        link="https://en.wikipedia.org/wiki/Nyika_National_Park"),
+        foto="beeld/plekken/week-50.jpg", bron="iNaturalist", uitsnede=True,
+        pagina="https://www.inaturalist.org/observations/67330676",
+        maker="Nico Vromant", licentie="CC BY-NC",
+        onderschrift="Een gewone gierzwaluw boven Lotri Bay aan het Karibameer in Zambia, december 2020. Zo'n vogel weet zonder kaart of gps waar hij is; onderzoekers hebben er een lichtmetertje voor nodig.",
+        weetje="Het Karibameer is een opgestuwd stuk van de Zambezi, met 2.574 kilometer de langste rivier van Afrika die naar het oosten stroomt. Zo'n 340 kilometer stroomopwaarts stort dezelfde rivier zich over de Victoriawatervallen, plaatselijk Mosi-oa-Tunya: de rook die dondert.",
+        link="https://en.wikipedia.org/wiki/Zambezi"),
     51: dict(
         foto="https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Ilha_de_Mocambique.jpg/960px-Ilha_de_Mocambique.jpg",
         pagina="https://commons.wikimedia.org/wiki/File:Ilha_de_Mocambique.jpg",
@@ -365,17 +367,17 @@ PLEKKEN = {
         weetje="Tot 1898 was dit eilandje de hoofdstad van Portugees Oost-Afrika. Het hele land Mozambique is naar het eiland genoemd.",
         link="https://en.wikipedia.org/wiki/Island_of_Mozambique"),
     52: dict(
-        foto="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Flickr_-_ggallice_-_Lake_Malawi_sunset.jpg/960px-Flickr_-_ggallice_-_Lake_Malawi_sunset.jpg",
-        pagina="https://commons.wikimedia.org/wiki/File:Flickr_-_ggallice_-_Lake_Malawi_sunset.jpg",
-        maker="Geoff Gallice", licentie="CC BY 2.0",
-        onderschrift="Zonsondergang boven het Malawimeer bij Nkhata Bay, Malawi.",
-        weetje="Het Malawimeer is het op twee na grootste meer van Afrika. Drie landen delen het, en elk noemt het anders: Malawimeer, Lago Niassa (Mozambique) en Lake Nyasa (Tanzania).",
-        link="https://en.wikipedia.org/wiki/Lake_Malawi"),
+        foto="beeld/plekken/week-52.jpg", bron="iNaturalist", uitsnede=True,
+        pagina="https://www.inaturalist.org/observations/147746080",
+        maker="Marc Henrion", licentie="CC BY-NC",
+        onderschrift="Een gewone gierzwaluw boven Nsanje, in het uiterste zuiden van Malawi, eind januari 2023: midden in de regentijd en midden in het gebied waar de Nederlandse loggervogels overwinterden.",
+        weetje="Nsanje heette vroeger Port Herald en ligt in het dal van de Shire, de enige rivier die het Malawimeer afvoert. De Shire is 402 kilometer lang, zakt onderweg zo'n 400 meter via watervallen en kloven, en stroomt in Mozambique de Zambezi in.",
+        link="https://en.wikipedia.org/wiki/Shire_River"),
     53: dict(
-        foto="https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Chiuanga_%28beach%29.JPG/960px-Chiuanga_%28beach%29.JPG",
-        pagina="https://commons.wikimedia.org/wiki/File:Chiuanga_(beach).JPG",
-        maker="Lichinga", licentie="CC BY-SA 4.0",
-        onderschrift="Het strand van Chiuanga, aan de Mozambikaanse kant van het Malawimeer (foto uit 1988).",
-        weetje="Het Malawimeer is het zuidelijkste meer van de Oost-Afrikaanse Riftvallei, de breuk waarlangs Afrika heel langzaam uit elkaar scheurt. Daardoor is het ook zo diep: het op een na diepste meer van Afrika.",
-        link="https://en.wikipedia.org/wiki/Lake_Malawi"),
+        foto="beeld/plekken/week-53.jpg", bron="iNaturalist", uitsnede=True,
+        pagina="https://www.inaturalist.org/observations/67330676",
+        maker="Nico Vromant", licentie="CC BY-NC",
+        onderschrift="Een gewone gierzwaluw boven Lotri Bay bij Siavonga in Zambia, gefotografeerd op 21 december 2020. Zelfde tijd van het jaar, zo'n 680 kilometer ten westen van de stip op het kaartje.",
+        weetje="Siavonga ligt aan het Karibameer, gemeten naar hoeveelheid water het grootste stuwmeer ter wereld. Het liep tussen 1958 en 1963 vol, nadat de Zambezi bij Kariba was afgedamd. Op iNaturalist staan maar een handvol goed gedetermineerde foto's van gewone gierzwaluwen uit zuidelijk Afrika; dit is er een van.",
+        link="https://en.wikipedia.org/wiki/Lake_Kariba"),
 }

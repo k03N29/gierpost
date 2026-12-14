@@ -22,13 +22,13 @@ from email.utils import formataddr
 from pathlib import Path
 
 from . import weer
-from .edities import EDITIES
+from .edities import EDITIES, EERSTE
 from .kerst import ONDERWERP as KERST_ONDERWERP, KOP as KERST_KOP, kerst_html, kerst_tekst
-from .kalender import (START, VERZENDUUR, aftellen, iso_week, laatste_zondag,
+from .kalender import (START, VERZENDUUR, aftellen, editie_week, laatste_zondag,
                        mooie_datum, nu, nummer)
 from .opmaak import mail_html, mail_tekst, site_html
 from .plekken import PLEKKEN
-from .regios import REGIOS
+from .regios import IN_DE_BUURT, REGIOS
 from .route import kaart_naam
 from .tips import TIPS
 
@@ -42,14 +42,17 @@ KERST_LOGO = HIER / "beeld" / "kerst_logo.png"
 FOTO_UA = {"User-Agent": "weekly-newsletter-bot/1.0 (+https://www.mediawiki.org/wiki/API:Etiquette)"}
 
 
-def editie_voor(zondag: date) -> dict:
-    e = dict(EDITIES[iso_week(zondag)])
-    if nummer(zondag) == 1 and "eerste" in e:
-        e.update(e["eerste"])
+def editie_voor(zondag: date, week: int | None = None) -> dict:
+    """week: forceer een editieweek (voor een proef van een andere week)."""
+    wk = week or editie_week(zondag)
+    e = dict(EDITIES[wk])
+    if week is None and nummer(zondag) == 1:
+        e.update(EERSTE)
+    e["week"] = wk
     e["regio_naam"] = REGIOS[e["regio"]]["naam"]
-    e["kaart"] = kaart_naam(iso_week(zondag))
-    e["plek"] = PLEKKEN[iso_week(zondag)]
-    e["tip"] = TIPS[iso_week(zondag)]
+    e["kaart"] = kaart_naam(wk)
+    e["plek"] = PLEKKEN[wk]
+    e["tip"] = TIPS[wk]
     return e
 
 
@@ -61,7 +64,11 @@ def live_voor(e: dict) -> list:
     regels = []
     for soort in e["live"]:
         if soort == "regen":
-            regels.append(weer.blok_regen(w, r["naam"]))
+            plekken = [(naam, land, weer.haal(lat, lon, pogingen=1))
+                       for naam, land, lat, lon in IN_DE_BUURT.get(e["regio"], [])]
+            thuis = REGIOS["strijen"]
+            regels.extend(weer.blok_regen(w, r["naam"], plekken,
+                                          weer.haal(thuis["lat"], thuis["lon"], pogingen=1)))
         elif soort == "wind":
             koers, naam = e["koers"]
             regels.append(weer.blok_wind(w, r["naam"], koers, naam))
@@ -92,8 +99,11 @@ def site_url() -> str:
 
 
 def haal_foto(url):
-    """Foto van Wikimedia ophalen om in de mail te zetten. None als het niet lukt;
-    dan linkt de mail gewoon naar de foto op Wikimedia."""
+    """Foto ophalen om in de mail te zetten: een eigen uitsnede uit beeld/, of van Wikimedia.
+    None als het niet lukt; dan linkt de mail gewoon naar de foto."""
+    if not url.startswith("http"):
+        pad = HIER / url
+        return (pad.read_bytes(), "jpeg") if pad.exists() else None
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=FOTO_UA), timeout=30) as r:
             data = r.read()
@@ -179,6 +189,7 @@ def bouw_site(vandaag: date, live_cache=None):
     for png in KAARTEN.glob("*.png"):
         shutil.copy(png, uit / "kaarten" / png.name)
     shutil.copy(LOGO, uit / "logo.png")
+    shutil.copytree(HIER / "beeld" / "plekken", uit / "beeld" / "plekken")
     zondag = laatste_zondag(vandaag)
     if zondag < START:
         e = editie_voor(START)
@@ -212,12 +223,15 @@ def main():
     p.add_argument("--modus", required=True,
                    choices=["gepland", "proef", "nu", "site", "voorbeeld", "kerst", "kerst-proef"])
     p.add_argument("--datum", help="doe alsof het vandaag deze datum is (JJJJ-MM-DD), voor testen")
+    p.add_argument("--week", type=int, choices=range(1, 54), metavar="1-53",
+                   help="alleen bij proef/voorbeeld: laat de editie van deze week zien")
     args = p.parse_args()
 
     moment = nu()
     vandaag = date.fromisoformat(args.datum) if args.datum else moment.date()
     zondag = laatste_zondag(vandaag)
-    e = editie_voor(zondag)
+    week = args.week if args.modus in ("proef", "voorbeeld") else None
+    e = editie_voor(zondag, week)
     staat = lees_staat()
     sleutel = zondag.isoformat()
 
@@ -228,7 +242,9 @@ def main():
         kop = kop_voor(zondag, False)
         (uit / "mail.html").write_text(
             mail_html(e, live, aftellen(zondag), site_url() or "https://voorbeeld.github.io/gierpost/",
-                      f"../kaarten/{e['kaart']}", kop, logo_src="../beeld/logo.png"),
+                      f"../kaarten/{e['kaart']}", kop,
+                      None if e["plek"]["foto"].startswith("http") else "../" + e["plek"]["foto"],
+                      logo_src="../beeld/logo.png"),
             encoding="utf-8")
         (uit / "kerst.html").write_text(
             kerst_html(f"../kaarten/{e['kaart']}", "../beeld/kerst.jpg", "../beeld/kerst_logo.png",
@@ -237,7 +253,7 @@ def main():
         (uit / "mail.txt").write_text(mail_tekst(e, live, aftellen(zondag), site_url(), kop),
                                       encoding="utf-8")
         bouw_site(vandaag, live_cache=live)
-        print(f"Voorbeeld voor zondag {sleutel} (week {iso_week(zondag)}) in {uit}")
+        print(f"Voorbeeld voor zondag {sleutel} (week {e['week']}) in {uit}")
         return
 
     if args.modus == "kerst-proef":

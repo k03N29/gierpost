@@ -5,20 +5,25 @@ en welk weer hebben ze er. Plus een site met alle edities. Kost €0 en draait z
 
 ## Hoe het werkt
 
-- `gierpost/edities.py`: 53 vooraf geschreven edities, één per ISO-week, met bronnen.
+- `gierpost/edities.py`: 53 vooraf geschreven edities, één per ISO-week, met bronnen. De
+  zondagmail gaat over de week die erop volgt (ISO-week van de maandag erna), zodat bijvoorbeeld
+  'Welkom thuis' op de zondag na 8 mei valt. De allereerste mail (27 december 2026) krijgt de
+  welkomsttekst `EERSTE`.
 - `kaarten/week-01.png` t/m `week-53.png`: per week een kaartje. De stip schuift mee over de
   route en tijdens de trek is het afgelegde stuk dik getekend. Waar de stip per week staat:
   `gierpost/route.py`.
-- `gierpost/plekken.py`: per week een foto van ongeveer waar de vogels zitten (Wikimedia
-  Commons, vrije licenties, maker en licentie staan eronder), met een weetje over die plek.
-  Bij het versturen wordt de foto opgehaald en in de mail gezet; lukt dat niet, dan linkt de
-  mail naar de foto.
-- `beeld/`: het logo (kop van mail en site, tabblad-icoon) en de gierzwaluw met kerstmuts.
+- `gierpost/plekken.py`: per week een foto van ongeveer waar de vogels zitten, met een weetje
+  over die plek. Waar het kan een gierzwaluw zelf, op die plek (iNaturalist, uitsnede in
+  `beeld/plekken/`); anders een plaatje van Wikimedia Commons dat bij het versturen wordt
+  opgehaald. Maker en licentie staan eronder.
+- `beeld/`: het logo (kop van mail en site, tabblad-icoon), de gierzwaluw met kerstmuts en de
+  fotouitsnedes per week.
 - `gierpost/tips.py`: per week een tip voor thuis in Strijen (kasten, lokken, hitte, live
   meekijken), gebaseerd op het advies van de KNNV Werkgroep Gierzwaluw.
 - Elke zondag draait GitHub Actions `python3 -m gierpost --modus gepland`. Dat script pakt de
-  editie van die week, haalt het weer op de plek van de vogels op (Open-Meteo, gratis), en
-  mailt via Gmail. Valt het weer uit, dan gaat de mail zonder weerblokje.
+  editie van die week, haalt het weer op de plek van de vogels op (Open-Meteo, gratis: regen,
+  temperatuur, zon, onweer, de natste plek in de buurt en Strijen ter vergelijking), en mailt via
+  Gmail. Valt het weer uit, dan gaat de mail zonder weerblokje.
 - `staat/verzonden.json` onthoudt wat er al verstuurd is, zodat er nooit dubbel gemaild wordt.
 - De site (GitHub Pages) wordt bij elke run opnieuw gebouwd.
 - Vóór 27 december 2026 gaan geplande mails alléén naar `GMAIL_ADDRESS`, als proef. Pete krijgt
@@ -35,7 +40,8 @@ en welk weer hebben ze er. Plus een site met alle edities. Kost €0 en draait z
 ## Handmatig iets doen
 
 Actions → Pete's Gierpost → Run workflow, en kies:
-- **proef**: stuurt nu een proefmail naar `GMAIL_ADDRESS`.
+- **proef**: stuurt nu een proefmail naar `GMAIL_ADDRESS`. Vul je bij *week* een nummer in
+  (1-53), dan krijg je de editie van die week; leeg laten = de editie van komende zondag.
 - **nu**: stuurt de editie van afgelopen zondag alsnog naar `RECIPIENTS` (als die nog niet ging).
 - **site**: werkt alleen de site bij.
 - **kerst-proef**: stuurt de kerstmail naar `GMAIL_ADDRESS`, om hem zelf te bekijken.
