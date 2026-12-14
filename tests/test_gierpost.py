@@ -180,14 +180,15 @@ with tempfile.TemporaryDirectory() as tmp:
           f"zomer: {verstuurd[-1]}")
     # kerstmail: proef alleen naar Koen, echte één keer naar iedereen, met muts-foto en kaartje
     draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)
-    check(verstuurd[-1] == ("koen@example.com", "[PROEF] Fijne kerst, pap!"), f"kerstproef: {verstuurd[-1]}")
+    check(verstuurd[-1] == ("koen@example.com", "[PROEF] Kerstpost van je gierzwaluwen"), f"kerstproef: {verstuurd[-1]}")
     draai("kerst", datetime(2026, 12, 24, 21, 0), env)
-    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Fijne kerst, pap!"), f"kerst: {verstuurd[-1]}")
+    check(verstuurd[-1] == ("koen@example.com, pete@example.com", "Kerstpost van je gierzwaluwen"), f"kerst: {verstuurd[-1]}")
     html = berichten[-1].get_body(("html",)).get_content()
     cids = [d.get("Content-ID") for d in berichten[-1].walk()]
-    check(all(c in html for c in ("cid:kerstfoto", "cid:logo", "cid:kaart"))
-          and all(c in cids for c in ("<kerstfoto>", "<logo>", "<kaart>")), "kerstmail mist plaatjes")
-    check("27 december" in html and "Liefs, Koen" in html and "Foto: jijzelf" in html, "kerstmail-tekst")
+    check(all(c in html for c in ("cid:kerstfoto", "cid:duo", "cid:logo", "cid:kaart"))
+          and all(c in cids for c in ("<kerstfoto>", "<duo>", "<logo>", "<kaart>")), "kerstmail mist plaatjes")
+    check("27 december" in html and "Beste Peter" in html and "je gierzwaluwen" in html
+          and "over 135 dagen" in html and "negen uur" in html, "kerstmail-tekst")
     n = len(verstuurd)
     draai("kerst", datetime(2026, 12, 24, 21, 5), env)
     check(len(verstuurd) == n, "kerstmail dubbel verstuurd")

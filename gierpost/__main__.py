@@ -24,7 +24,7 @@ from pathlib import Path
 from . import weer
 from .edities import EDITIES, EERSTE
 from .kerst import ONDERWERP as KERST_ONDERWERP, KOP as KERST_KOP, kerst_html, kerst_tekst
-from .kalender import (START, VERZENDUUR, aftellen, editie_week, laatste_zondag,
+from .kalender import (START, VERZENDUUR, aftellen, dagen_tot_terug, editie_week, laatste_zondag,
                        mooie_datum, nu, nummer)
 from .opmaak import mail_html, mail_tekst, site_html
 from .plekken import PLEKKEN
@@ -38,6 +38,7 @@ KAARTEN = HIER / "kaarten"
 LOGO = HIER / "beeld" / "logo.png"
 KERST_FOTO = HIER / "beeld" / "kerst.jpg"
 KERST_LOGO = HIER / "beeld" / "kerst_logo.png"
+KERST_DUO = HIER / "beeld" / "kerst_duo.jpg"
 # Wikimedia wil een eigen User-Agent; bewust zonder namen of adressen.
 FOTO_UA = {"User-Agent": "weekly-newsletter-bot/1.0 (+https://www.mediawiki.org/wiki/API:Etiquette)"}
 
@@ -126,15 +127,16 @@ def nieuw_bericht(onderwerp, ontvangers):
 
 def verstuur_kerst(vandaag, ontvangers, proef):
     e = editie_voor(laatste_zondag(vandaag))
-    aftel = aftellen(vandaag)
+    dagen = dagen_tot_terug(vandaag)
     kop = f"{'[PROEF] ' if proef else ''}{KERST_KOP}"
     msg = nieuw_bericht(f"{'[PROEF] ' if proef else ''}{KERST_ONDERWERP}", ontvangers)
-    msg.set_content(kerst_tekst(aftel, site_url(), kop))
-    msg.add_alternative(kerst_html("cid:kaart", "cid:kerstfoto", "cid:logo", e["regio_naam"], aftel,
-                                   site_url(), kop), subtype="html")
+    msg.set_content(kerst_tekst(dagen, site_url(), kop))
+    msg.add_alternative(kerst_html("cid:kaart", "cid:kerstfoto", "cid:duo", "cid:logo", e["regio_naam"],
+                                   dagen, site_url(), kop), subtype="html")
     html = msg.get_payload()[1]
     html.add_related(KERST_LOGO.read_bytes(), "image", "png", cid="<logo>", filename="logo.png")
     html.add_related(KERST_FOTO.read_bytes(), "image", "jpeg", cid="<kerstfoto>", filename="kerst.jpg")
+    html.add_related(KERST_DUO.read_bytes(), "image", "jpeg", cid="<duo>", filename="kerst_duo.jpg")
     html.add_related((KAARTEN / e["kaart"]).read_bytes(), "image", "png", cid="<kaart>",
                      filename="kaart.png")
     verzend(msg, len(ontvangers))
@@ -247,8 +249,8 @@ def main():
                       logo_src="../beeld/logo.png"),
             encoding="utf-8")
         (uit / "kerst.html").write_text(
-            kerst_html(f"../kaarten/{e['kaart']}", "../beeld/kerst.jpg", "../beeld/kerst_logo.png",
-                       e["regio_naam"], aftellen(vandaag),
+            kerst_html(f"../kaarten/{e['kaart']}", "../beeld/kerst.jpg", "../beeld/kerst_duo.jpg",
+                       "../beeld/kerst_logo.png", e["regio_naam"], dagen_tot_terug(vandaag),
                        site_url() or "https://voorbeeld.github.io/gierpost/"), encoding="utf-8")
         (uit / "mail.txt").write_text(mail_tekst(e, live, aftellen(zondag), site_url(), kop),
                                       encoding="utf-8")

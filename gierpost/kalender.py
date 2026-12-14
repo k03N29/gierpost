@@ -73,8 +73,15 @@ def aftellen(zondag: date) -> str:
                 return f"{terug} {_over(dagen)} {wat} ({mooie_datum(mijlpaal)})."
         return (f"{terug} Nog ongeveer {nog} dagen tot "
                 f"het gemiddelde vertrek (23 juli).")
-    doel = aankomst if zondag < aankomst else date(jaar + 1, *AANKOMST)
-    dagen = (doel - zondag).days
+    dagen = dagen_tot_terug(zondag)
     if dagen <= 7:
         return "Gemiddeld komen ze deze week aan (8 mei). Ogen open boven de stal."
-    return f"Nog {dagen} dagen tot ze gemiddeld boven Strijen gieren (8 mei)."
+    return f"Nog {dagen} nachtjes slapen tot ze gemiddeld boven Strijen gieren (8 mei)."
+
+
+def dagen_tot_terug(d: date) -> int:
+    """Dagen tot de eerstvolgende gemiddelde aankomst (8 mei)."""
+    doel = date(d.year, *AANKOMST)
+    if d > doel:
+        doel = date(d.year + 1, *AANKOMST)
+    return (doel - d).days
