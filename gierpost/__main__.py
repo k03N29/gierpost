@@ -307,7 +307,7 @@ def main():
         elif sleutel in staat:
             print(f"Editie van {sleutel} is al verstuurd.")
         elif zondag == START and "kerst" not in staat:
-            print("Nr. 1 gaat mee met de kerstmail (Run workflow, modus kerst). Nu niks verstuurd.")
+            print("Nr. 1 gaat mee met de kerstmail (Run workflow, modus kerst-ECHT). Nu niks verstuurd.")
         elif zondag < START:
             verstuur(e, live, zondag, [os.environ["GMAIL_ADDRESS"].strip()], proef=True)
             staat[sleutel] = moment.isoformat(timespec="seconds") + " (proef)"

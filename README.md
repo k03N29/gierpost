@@ -48,9 +48,9 @@ Actions → Pete's Gierpost → Run workflow, en kies:
 - **site**: werkt alleen de site bij.
 - **kerst-proef**: stuurt de kerstmail en anderhalve minuut later nr. 1 naar `GMAIL_ADDRESS`,
   precies zoals Pete ze krijgt.
-- **kerst**: stuurt de kerstmail naar `RECIPIENTS`. Kan maar één keer; daarna doet hij niks meer.
+- **kerst-ECHT**: stuurt de kerstmail naar `RECIPIENTS`. Kan maar één keer; daarna doet hij niks meer.
   Op of na zondag 27 december komt nr. 1 anderhalve minuut later mee. Op 27 december zelf gaat
-  nr. 1 daarom niet om negen uur 's ochtends, maar pas als je op **kerst** drukt (zo bederf je de
+  nr. 1 daarom niet om negen uur 's ochtends, maar pas als je op **kerst-ECHT** drukt (zo bederf je de
   verrassing niet). De tekst staat in `gierpost/kerst.py`.
 
 Vanaf je telefoon kan het ook: in de app GitHub Mobile via de repository → Actions → Workflows →

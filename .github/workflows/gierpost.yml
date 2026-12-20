@@ -14,9 +14,9 @@ on:
   workflow_dispatch:
     inputs:
       modus:
-        description: "proef = nu een proefmail naar jezelf · nu = editie van afgelopen zondag alsnog versturen · site = alleen de site bijwerken · kerst-proef = de kerstmail naar jezelf · kerst = de kerstmail naar iedereen (kan maar één keer)"
+        description: "proef = proefmail naar jezelf · nu = editie van afgelopen zondag alsnog versturen · site = alleen de site bijwerken · kerst-proef = kerstmail + nr. 1 naar jezelf · kerst-ECHT = kerstmail + nr. 1 naar Pete (kan maar één keer)"
         type: choice
-        options: [proef, nu, site, kerst-proef, kerst]
+        options: [proef, nu, site, kerst-proef, kerst-ECHT]
         default: proef
       week:
         description: "Alleen bij proef: weeknummer (1-53) van de editie die je wilt zien. Leeg = de editie van nu."
@@ -44,7 +44,11 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # ref: main = de nieuwste stand, ook als deze run even in de wachtrij stond. Zo ziet hij het
+      # verzendlog van de run ervoor en stuurt hij dezelfde editie nooit twee keer.
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Gierpost
         env:
@@ -52,7 +56,7 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENTS: ${{ secrets.RECIPIENTS }}
           SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-          MODUS: ${{ github.event_name == 'schedule' && 'gepland' || (github.event_name == 'push' && 'site' || inputs.modus) }}
+          MODUS: ${{ github.event_name == 'schedule' && 'gepland' || (github.event_name == 'push' && 'site' || (inputs.modus == 'kerst-ECHT' && 'kerst' || inputs.modus)) }}
           WEEK: ${{ inputs.week }}
         run: python3 -m gierpost --modus "$MODUS" ${WEEK:+--week "$WEEK"}
 
@@ -62,7 +66,7 @@ jobs:
           git config user.name "gierpost-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add staat/
-          git diff --cached --quiet || (git commit -m "Gierpost: verzendlog bijgewerkt" && git push)
+          git diff --cached --quiet || (git commit -m "Gierpost: verzendlog bijgewerkt" && (git push || (git pull --rebase && git push)))
 
       - name: Workflow wakker houden
         if: always()
