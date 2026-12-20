@@ -224,6 +224,35 @@ def bouw_site(vandaag: date, live_cache=None):
     print(f"Site gebouwd in {uit}")
 
 
+def kerst_modus(modus, vandaag, moment, staat):
+    eerste_sleutel = START.isoformat()
+    if modus == "kerst-proef":
+        # precies wat Pete krijgt: de kerstmail en daarna nr. 1, maar alleen naar het eigen adres
+        mij = [os.environ["GMAIL_ADDRESS"].strip()]
+        verstuur_kerst(vandaag, mij, proef=True, eerste_zin=EERSTE_MEE)
+        time.sleep(PAUZE_NA_KERST)
+        e1 = editie_voor(START)
+        verstuur(e1, live_voor(e1), START, mij, proef=True)
+        return
+    if "kerst" in staat:
+        print(f"De kerstmail is al verstuurd ({staat['kerst']}); niks gedaan.")
+        return
+    ontvangers = [a.strip() for a in os.environ["RECIPIENTS"].split(",") if a.strip()]
+    if not ontvangers:
+        raise SystemExit("RECIPIENTS is leeg: niemand om naar te mailen.")
+    eerste_mee = vandaag >= START and eerste_sleutel not in staat
+    verstuur_kerst(vandaag, ontvangers, proef=False,
+                   eerste_zin=EERSTE_MEE if eerste_mee else EERSTE_LATER)
+    staat["kerst"] = moment.isoformat(timespec="seconds")
+    schrijf_staat(staat)
+    if eerste_mee:
+        time.sleep(PAUZE_NA_KERST)
+        e1 = editie_voor(START)
+        verstuur(e1, live_voor(e1), START, ontvangers, proef=False)
+        staat[eerste_sleutel] = nu().isoformat(timespec="seconds") + " (met de kerstmail)"
+        schrijf_staat(staat)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--modus", required=True,
@@ -262,41 +291,18 @@ def main():
         print(f"Voorbeeld voor zondag {sleutel} (week {e['week']}) in {uit}")
         return
 
-    eerste_sleutel = START.isoformat()
-    if args.modus == "kerst-proef":
-        # precies wat Pete krijgt: de kerstmail en daarna nr. 1, maar alleen naar het eigen adres
-        mij = [os.environ["GMAIL_ADDRESS"].strip()]
-        verstuur_kerst(vandaag, mij, proef=True, eerste_zin=EERSTE_MEE)
-        time.sleep(PAUZE_NA_KERST)
-        e1 = editie_voor(START)
-        verstuur(e1, live_voor(e1), START, mij, proef=True)
-        return
-    if args.modus == "kerst":
-        if "kerst" in staat:
-            print(f"De kerstmail is al verstuurd ({staat['kerst']}); niks gedaan.")
-            return
-        ontvangers = [a.strip() for a in os.environ["RECIPIENTS"].split(",") if a.strip()]
-        if not ontvangers:
-            raise SystemExit("RECIPIENTS is leeg: niemand om naar te mailen.")
-        eerste_mee = vandaag >= START and eerste_sleutel not in staat
-        verstuur_kerst(vandaag, ontvangers, proef=False,
-                       eerste_zin=EERSTE_MEE if eerste_mee else EERSTE_LATER)
-        staat["kerst"] = moment.isoformat(timespec="seconds")
-        schrijf_staat(staat)
-        if eerste_mee:
-            time.sleep(PAUZE_NA_KERST)
-            e1 = editie_voor(START)
-            verstuur(e1, live_voor(e1), START, ontvangers, proef=False)
-            staat[eerste_sleutel] = nu().isoformat(timespec="seconds") + " (met de kerstmail)"
-            schrijf_staat(staat)
+    if args.modus in ("kerst-proef", "kerst"):
+        kerst_modus(args.modus, vandaag, moment, staat)
+        bouw_site(vandaag)
         return
 
     live = live_voor(e)
 
     if args.modus == "gepland":
-        if vandaag.weekday() != 6:
-            print("Geen zondag, niks te doen.")
-        elif moment.hour < VERZENDUUR and not args.datum:
+        # Maandag telt als inhaaldag: GitHub start geplande runs soms uren te laat, tot na middernacht.
+        if vandaag.weekday() not in (6, 0):
+            print("Geen zondag of maandag, niks te doen.")
+        elif vandaag.weekday() == 6 and moment.hour < VERZENDUUR and not args.datum:
             print(f"Nog geen {VERZENDUUR}:00 in Nederland, deze run slaat over.")
         elif sleutel in staat:
             print(f"Editie van {sleutel} is al verstuurd.")

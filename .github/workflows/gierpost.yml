@@ -2,9 +2,15 @@ name: Pete's Gierpost
 
 on:
   schedule:
-    - cron: "0 7 * * 0"    # zondag 9:00 Nederlandse zomertijd
-    - cron: "0 8 * * 0"    # zondag 9:00 Nederlandse wintertijd
-    - cron: "0 10 * * 0"   # vangnet als GitHub een eerdere run overslaat
+    # Tijden in UTC, bewust niet op het hele uur (dan is GitHub het drukst en komen runs later).
+    # Elke run kijkt eerst of de editie al weg is, dus extra runs sturen nooit dubbel.
+    - cron: "7 7 * * 0"    # zondag 9:07 Nederlandse zomertijd
+    - cron: "7 8 * * 0"    # zondag 9:07 Nederlandse wintertijd
+    - cron: "37 8 * * 0"   # vangnetten als GitHub een run te laat start of overslaat
+    - cron: "7 10 * * 0"
+    - cron: "7 14 * * 0"
+    - cron: "7 19 * * 0"
+    - cron: "7 6 * * 1"    # maandagochtend: inhalen als zondag helemaal niets is gelukt
   workflow_dispatch:
     inputs:
       modus:

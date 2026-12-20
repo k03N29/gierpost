@@ -3,6 +3,7 @@
     python3 tests/test_gierpost.py
 """
 import os
+import shutil
 import sys
 import tempfile
 from datetime import date, datetime, timedelta
@@ -189,9 +190,11 @@ with tempfile.TemporaryDirectory() as tmp:
     draai("gepland", datetime(2027, 6, 6, 9, 0), env)
     check(verstuurd[-1] == ("koen@example.com, pete@example.com", f"Pete's Gierpost: {T(23)}"),
           f"zomer: {verstuurd[-1]}")
-    # kerst-proef: kerstmail en daarna nr. 1, allebei alleen naar Koen
+    # kerst-proef: kerstmail en daarna nr. 1, allebei alleen naar Koen; de site wordt ook gebouwd
     n = len(verstuurd)
+    shutil.rmtree(gp.HIER / "_site", ignore_errors=True)
     draai("kerst-proef", datetime(2026, 12, 20, 20, 0), env)
+    check((gp.HIER / "_site" / "index.html").exists(), "kerst-proef bouwt geen site (websitestap faalt dan)")
     check(len(verstuurd) == n + 2 and verstuurd[n] == ("koen@example.com", "[PROEF] Kerstpost van je gierzwaluwen")
           and verstuurd[n + 1][0] == "koen@example.com" and "Welkom bij" in verstuurd[n + 1][1],
           f"kerstproef: {verstuurd[n:]}")
@@ -205,6 +208,19 @@ with tempfile.TemporaryDirectory() as tmp:
           "kerstmail op kerstavond")
     draai("gepland", datetime(2026, 12, 27, 9, 1), env)
     check(len(verstuurd) == n + 2 and verstuurd[-1][1].startswith("Pete's Gierpost: Welkom bij Pete's Gierpost"), "nr. 1 na kerstavond")
+
+# te late zondagrun: maandag wordt ingehaald, dinsdag niet; 28 dec zonder kerstmail blijft stil
+with tempfile.TemporaryDirectory() as tmp:
+    gp.STAAT = Path(tmp) / "verzonden.json"
+    n = len(verstuurd)
+    draai("gepland", datetime(2026, 12, 28, 2, 37), env)
+    check(len(verstuurd) == n, "nr. 1 ging op maandag zonder kerstmail")
+    draai("gepland", datetime(2027, 1, 4, 2, 37), env)
+    check(len(verstuurd) == n + 1 and verstuurd[-1] == ("koen@example.com, pete@example.com",
+                                                        f"Pete's Gierpost: {T(1)}"), f"maandag inhalen: {verstuurd[n:]}")
+    draai("gepland", datetime(2027, 1, 4, 9, 0), env)
+    draai("gepland", datetime(2027, 1, 12, 9, 0), env)
+    check(len(verstuurd) == n + 1, "dubbel of op dinsdag verstuurd")
 
 if fouten:
     print("FOUT:\n- " + "\n- ".join(fouten))

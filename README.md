@@ -43,6 +43,8 @@ Actions → Pete's Gierpost → Run workflow, en kies:
 - **proef**: stuurt nu een proefmail naar `GMAIL_ADDRESS`. Vul je bij *week* een nummer in
   (1-53), dan krijg je de editie van die week; leeg laten = de editie van komende zondag.
 - **nu**: stuurt de editie van afgelopen zondag alsnog naar `RECIPIENTS` (als die nog niet ging).
+  Meestal hoeft dat niet: GitHub start geplande runs soms uren te laat, daarom staan er op zondag
+  meerdere runs en geldt maandag als inhaaldag.
 - **site**: werkt alleen de site bij.
 - **kerst-proef**: stuurt de kerstmail en anderhalve minuut later nr. 1 naar `GMAIL_ADDRESS`,
   precies zoals Pete ze krijgt.
